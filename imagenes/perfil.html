@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mi Perfil - El chamo garfield</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .perfil-container { max-width: 600px; margin: 0 auto; }
+    .perfil-card {
+      background: var(--card, #1a1a1a);
+      border-radius: 12px;
+      padding: 32px;
+      border: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 20px;
+    }
+    .perfil-avatar {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, var(--accent-gold), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem;
+      margin: 0 auto 16px;
+      box-shadow: 0 6px 16px rgba(255,122,0,0.3);
+    }
+    .perfil-header { text-align: center; margin-bottom: 28px; }
+    .perfil-header h2 { color: #fff; font-size: 1.4rem; font-family: var(--font-title); font-weight: 400; letter-spacing: .5px; }
+    .badge-tipo {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+    .badge-admin    { background: rgba(239,68,68,0.2);  color: #ef4444; }
+    .badge-empleado { background: rgba(234,179,8,0.2);  color: #eab308; }
+    .badge-usuario  { background: rgba(34,197,94,0.2);  color: #22c55e; }
+    .form-perfil { display: flex; flex-direction: column; gap: 16px; }
+    .form-perfil label { font-size: 0.85rem; color: #aaa; margin-bottom: 4px; display: block; }
+    .form-perfil input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 8px;
+      background: rgba(255,255,255,0.05);
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .form-perfil input:focus { border-color: var(--accent, #f97316); }
+    .form-perfil input[readonly] { opacity: 0.5; cursor: not-allowed; }
+    .btn-guardar {
+      padding: 12px;
+      background: linear-gradient(180deg, var(--accent-gold), var(--accent));
+      color: #1a1006;
+      border: none;
+      border-radius: 8px;
+      font-weight: 800;
+      letter-spacing: .2px;
+      cursor: pointer;
+      font-size: 1rem;
+      margin-top: 8px;
+      box-shadow: 0 4px 12px rgba(255,122,0,0.25);
+      transition: all .2s;
+    }
+    .btn-guardar:hover { background: linear-gradient(180deg, #ffd97a, #ff8c1a); box-shadow: 0 6px 16px rgba(255,122,0,0.4); transform: translateY(-1px); }
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255,122,0,0.2);
+    }
+    .msg { padding: 10px; border-radius: 8px; text-align: center; font-size: 0.9rem; margin-top: 8px; }
+    .msg.error   { background: rgba(239,68,68,0.15);  color: #ef4444; }
+    .msg.success { background: rgba(34,197,94,0.15);  color: #22c55e; }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo">
+      <img src="imagenes/Portada el chamo garfield.jpeg" alt="El chamo Garfield">
+      <span class="logo-text">El chamo <strong>garfield</strong></span>
+    </div>
+  </header>
+  <nav class="nav-admin">
+    <a href="indexcliente.html">Inicio</a>
+    <a href="domicilios.html">Domicilios</a>
+    <a href="inventario.html">Inventario</a>
+    <a href="ventas.html">Ventas</a>
+    <a href="recetas.html">Recetas</a>
+    <a href="cartera.html">Cartera</a>
+    <a href="perfil.html" class="active">Mi Perfil</a>
+    <a href="#" onclick="cerrarSesion()">Cerrar Sesión</a>
+  </nav>
+
+  <main class="section">
+    <div class="admin-container">
+      <h1 class="admin-title">Mi Perfil</h1>
+
+      <div class="perfil-container">
+
+        <!-- DATOS DEL PERFIL -->
+        <div class="perfil-card">
+          <div class="perfil-header">
+            <div class="perfil-avatar" id="perfilAvatar">👤</div>
+            <h2 id="perfilNombreHeader">Cargando...</h2>
+            <span class="badge-tipo" id="perfilBadge"></span>
+            <p style="color:#666; font-size:0.8rem; margin-top:8px;">Miembro desde <span id="perfilFecha">-</span></p>
+          </div>
+
+          <p class="section-title">Editar Información</p>
+
+          <form class="form-perfil" id="perfilForm">
+            <div>
+              <label>👤 Usuario</label>
+              <input type="text" id="perfilUsuario" readonly />
+            </div>
+            <div>
+              <label>📛 Nombre completo</label>
+              <input type="text" id="perfilNombre" placeholder="Tu nombre completo" />
+            </div>
+            <div>
+              <label>📧 Correo electrónico</label>
+              <input type="email" id="perfilCorreo" placeholder="correo@ejemplo.com" />
+            </div>
+            <div>
+              <label>📞 Teléfono</label>
+              <input type="tel" id="perfilTelefono" placeholder="Número de contacto" />
+            </div>
+            <div>
+              <label>📍 Dirección</label>
+              <input type="text" id="perfilDireccion" placeholder="Tu dirección" />
+            </div>
+            <div id="perfilMsg"></div>
+            <button type="submit" class="btn-guardar">💾 Guardar Cambios</button>
+          </form>
+        </div>
+
+        <!-- CAMBIAR CONTRASEÑA -->
+        <div class="perfil-card">
+          <p class="section-title">Cambiar Contraseña</p>
+          <form class="form-perfil" id="passwordForm">
+            <div>
+              <label>🔑 Contraseña actual</label>
+              <input type="password" id="passActual" placeholder="Contraseña actual" required />
+            </div>
+            <div>
+              <label>🔒 Nueva contraseña</label>
+              <input type="password" id="passNueva" placeholder="Mínimo 6 caracteres" required />
+            </div>
+            <div>
+              <label>🔒 Confirmar nueva contraseña</label>
+              <input type="password" id="passConfirmar" placeholder="Repite la nueva contraseña" required />
+            </div>
+            <div id="passwordMsg"></div>
+            <button type="submit" class="btn-guardar">🔐 Cambiar Contraseña</button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      © <span id="year"></span> El chamo garfield — Todos los derechos reservados
+    </div>
+  </footer>
+
+  <script src="js/perfil.js"></script>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    function cerrarSesion() {
+      localStorage.removeItem('usuarioActual');
+      localStorage.removeItem('userType');
+      localStorage.removeItem('usuarioId');
+      localStorage.removeItem('usuarioNombre');
+      window.location.href = 'Iniciar sesion.html';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>El chamo garfield</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<!-- MODAL DEL CARRITO -->
+<div id="carritoModal" class="carrito-modal">
+    <div class="carrito-contenido">
+        <div class="carrito-header">
+            <h2>🛒 Tu Carrito</h2>
+            <button class="cerrar-carrito" onclick="cerrarCarrito()">×</button>
+        </div>
+        
+        <div id="carritoItems" class="carrito-items">
+            <!-- Los items del carrito se cargan aquí -->
+        </div>
+        
+        <div class="carrito-total">
+            <h3>Total: <span id="carritoTotal">$0</span></h3>
+        </div>
+        
+        <div class="carrito-acciones">
+            <button class="btn-vaciar" onclick="vaciarCarrito()">Vaciar Carrito</button>
+            <button class="btn-comprar" onclick="enviarPorWhatsApp()">📱 Comprar por WhatsApp</button>
+        </div>
+    </div>
+</div>
+
+<!-- SCRIPTS -->
+<script src="js/carrito.js"></script>
+<body>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div>🕒 Nuestro horario: <strong>1:00 PM - 11:00 PM</strong></div>
+    <div>📍 Portal 20 de Julio</div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="logo">
+      <img src="imagenes/Portada el chamo garfield.jpeg" alt="El chamo Garfield">
+      <span class="logo-text">El chamo <strong>garfield</strong></span>
+    </div>
+    <!-- ICONO DEL CARRITO -->
+<li>
+    <div class="carrito-icon" onclick="mostrarCarrito()">
+        🛒
+        <div id="carritoBadge" class="carrito-badge" style="display: none;">0</div>
+    </div>
+</li>
+
+    <nav class="nav" aria-label="Navegación principal">
+      <ul class="menu">
+        <li><a href="indexcliente.html">Inicio</a></li>
+        <li class="has-dropdown">
+          <a href="#" id="menuToggle" aria-haspopup="true" aria-expanded="false">Nuestro Menú ▾</a>
+          <ul class="dropdown-content">
+            <li><a href="hamburguesas.html">Hamburguesas</a></li>
+            <li><a href="perros.html">Perros</a></li>
+            <li><a href="salchipapas.html">Salchipapas</a></li>
+            <li><a href="arepas.html">Arepas</a></li>
+            <li><a href="clubhouse.html">Clubhouse</a></li>
+            <li><a href="shawarma.html">Shawarma</a></li>
+            <li><a href="bebidas.html">Bebidas</a></li>
+          </ul>
+        </li>
+        <li><a href="marcacliente.html">Nuestra Marca</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+        <!-- PERFIL DE USUARIO/ADMIN -->
+        <li id="authSection">
+          <a href="Iniciar sesion.html" id="loginLink">Inicia Sesion</a>
+          <div id="userProfile" class="user-profile oculto">
+            <span id="profileName">👤 Usuario</span>
+            <div class="profile-dropdown">
+              <div id="adminPanelLink" class="oculto">
+                <a href="domicilios.html">Domicilios</a>
+                <a href="inventario.html">Inventario</a>
+                <a href="ventas.html">Ventas</a> 
+                <a href="cartera.html">Cartera</a> 
+              </div>
+              <a href="#" onclick="cerrarSesion()">Cerrar Sesión</a>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <a class="btn order-btn" href="https://wa.me/573115534235" target="_blank" rel="noopener">PEDIR DOMICILIO</a>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <main>
+    <section class="hero">
+      <div class="hero-left">
+        <div class="hero-mascota">
+          <img src="imagenes/Portada el chamo garfield.jpeg" alt="El chamo Garfield, nuestra mascota">
+        </div>
+        <h1>¿Qué te provoca hoy?</h1>
+        <p class="eslogan">Pruébalo, <span>no dejes que te lo cuenten</span></p>
+        <p class="subtitle">Comida callejera con sabor a hogar — El chamo garfield</p>
+        <div class="hero-cta">
+          <a class="btn menu-btn" href="#menu">VER MENÚ</a>
+          <a class="btn order-btn" href="https://wa.me/573115534235" target="_blank">PEDIR DOMICILIO</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- MENÚ -->
+    <section id="menu" class="section container">
+      <h2 class="section-title">Menú</h2>
+      <div class="grid grid-cards">
+        <a class="card" href="hamburguesas.html">
+          <img src="imagenes/hamburguesa1.jpeg" alt="Hamburguesas">
+          <div class="card-title">Hamburguesas</div>
+        </a>
+        <a class="card" href="perros.html">
+          <img src="imagenes/perro1.jpeg" alt="Perros">
+          <div class="card-title">Perros</div>
+        </a>
+        <a class="card" href="salchipapas.html">
+          <img src="imagenes/salchipapas1.jpeg" alt="Salchipapas">
+          <div class="card-title">Salchipapas</div>
+        </a>
+        <a class="card" href="arepas.html">
+          <img src="imagenes/arepa1.jpg" alt="Arepas">
+          <div class="card-title">Arepas</div>
+        </a>
+        <a class="card" href="clubhouse.html">
+          <img src="imagenes/clubhouse1.jpg" alt="Clubhouse">
+          <div class="card-title">Clubhouse</div>
+        </a>
+        <a class="card" href="shawarma.html">
+          <img src="imagenes/shawarma1.jpeg" alt="Shawarma">
+          <div class="card-title">Shawarma</div>
+        </a>
+        <a class="card" href="bebidas.html">
+          <img src="imagenes/fondogris.jpg" alt="Bebidas">
+          <div class="card-title">Bebidas</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- CONTACTO -->
+    <section id="contacto" class="section contacto">
+      <div class="container contact-grid">
+        <div>
+          <h3>Contáctanos</h3>
+          <p>📞 Domicilios: <a href="tel:+573173412847">317 341 2847</a> / <a href="tel:+573184682076">318 468 2076</a></p>
+          <p>📍 Portal 20 de Julio</p>
+
+          <!-- Google Maps incrustado -->
+          <iframe src="https://www.google.com/maps/embed?pb=!4v1759441583571!6m8!1m7!1sp5dQL31Y2X9nkGr1WdRivw!2m2!1d4.566759583126951!2d-74.09896528000597!3f159.37190146231796!4f-22.836968195377807!5f0.7820865974627469" width="300" height="250" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+
+          <p>📧 <a href="mailto:elchamogarfield@example.com">elchamogarfield@example.com</a></p>
+        </div>
+
+        <div>
+          <h3>Horario</h3>
+          <p>Lun - Jue: 1:00 PM - 11:00 PM</p>
+          <p>Vie - Dom: 1:00 PM - 12:00 AM</p>
+        </div>
+
+        <div>
+          <h3>Métodos de pago</h3>
+          <p>Efectivo  • Nequi • Daviplata</p>
+          <p class="socials">Síguenos: <a href="#" aria-label="Instagram">Instagram</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      © <span id="year"></span> El chamo garfield — Todos los derechos reservados
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // Verificar sesión y mostrar perfil si está logueado
+    document.addEventListener('DOMContentLoaded', function() {
+      const usuarioActual = localStorage.getItem('usuarioActual');
+      const userType = localStorage.getItem('userType');
+      const loginLink = document.getElementById('loginLink');
+      const userProfile = document.getElementById('userProfile');
+      const profileName = document.getElementById('profileName');
+      const adminPanelLink = document.getElementById('adminPanelLink');
+      
+      if (usuarioActual) {
+        // Ocultar "Iniciar Sesión" y mostrar perfil
+        loginLink.classList.add('oculto');
+        userProfile.classList.remove('oculto');
+        
+        // Actualizar el nombre y tipo de usuario
+        const userIcon = userType === 'admin' ? '👑' : '👤';
+        profileName.textContent = `${userIcon} ${usuarioActual}`;
+        
+        // Mostrar panel admin solo si es administrador
+        if (userType === 'admin') {
+          adminPanelLink.classList.remove('oculto');
+        }
+      }
+    });
+
+    function cerrarSesion() {
+      if (confirm('¿Estás seguro de que quieres cerrar sesión?')) {
+        localStorage.removeItem('usuarioActual');
+        localStorage.removeItem('userType');
+        localStorage.removeItem('loginTime');
+        alert('👋 Sesión cerrada correctamente');
+        window.location.href = 'Iniciar sesion.html';
+      }
+    }
+  </script>
+</body>
+</html>

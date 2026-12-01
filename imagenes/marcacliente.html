@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Nuestra Marca - El chamo garfield</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="logo">
+      <img src="imagenes/Portada el chamo garfield.jpeg" alt="El chamo Garfield">
+      <span class="logo-text">El chamo <strong>garfield</strong></span>
+    </div>
+
+    <nav class="nav" aria-label="Navegación principal">
+      <ul>
+        <li><a href="indexcliente.html">Inicio</a></li>
+
+        <li class="has-dropdown">
+          <a href="#" id="menuToggle" aria-haspopup="true" aria-expanded="false">Nuestro Menú ▾</a>
+          <ul class="dropdown" id="menuDropdown" aria-hidden="true">
+            <li><a href="hamburguesas.html">Hamburguesas</a></li>
+            <li><a href="perros.html">Perros</a></li>
+            <li><a href="salchipapas.html">Salchipapas</a></li>
+            <li><a href="arepas.html">Arepas</a></li>
+            <li><a href="clubhouse.html">Clubhouse</a></li>
+            <li><a href="shawarma.html">Shawarma</a></li>
+            <li><a href="bebidas.html">Bebidas</a></li>
+          </ul>
+        </li>
+
+        <li><a href="marca.html" class="active">Nuestra Marca</a></li>
+        <li><a href="index.html#contacto">Contacto</a></li>
+        
+        <!-- PERFIL DE USUARIO/ADMIN -->
+        <li id="authSection">
+          <a href="Iniciar sesion.html" id="loginLink">Inicia Sesion</a>
+          <div id="userProfile" class="user-profile oculto">
+            <span id="profileName">👤 Usuario</span>
+            <div class="profile-dropdown">
+              <div id="adminPanelLink" class="oculto">
+                <a href="domicilios.html">Panel Admin</a>
+              </div>
+              <a href="#" onclick="cerrarSesion()">Cerrar Sesión</a>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <a class="btn order-btn" href="https://wa.me/573000000000" target="_blank" rel="noopener">PEDIR DOMICILIO</a>
+    </div>
+  </header>
+
+  <!-- CONTENIDO MARCA -->
+  <main>
+    <section class="section marca">
+      <div class="container">
+        <h1>Nuestra Marca</h1>
+        <p>En <strong>El chamo garfield</strong> creemos que la comida rápida puede tener el mismo amor y calidad que un plato casero. Nacimos como un pequeño puesto de hamburguesas, y hoy somos una marca reconocida por combinar <em>ingredientes frescos</em>, recetas auténticas y un ambiente familiar.</p>
+
+        <p>Nuestro objetivo es que cada bocado te transporte a esos sabores de la calle que tanto disfrutas, pero con un toque único que nos caracteriza. Apostamos por la innovación en el menú, pero siempre manteniendo la esencia que nos hizo crecer.</p>
+
+        <p>Gracias a todos nuestros clientes y amigos por hacer parte de esta familia. Seguimos trabajando para que cada visita a El chamo garfield sea una experiencia llena de sabor y cariño.</p>
+
+        <img src="imagenes/Portada el chamo garfield.jpeg" alt="Foto de El chamo garfield" style="border-radius:12px; margin-top:20px;">
+      </div>
+      <div class="container">
+        <h2>Nosotros somos</h2>
+        <p></p>
+        <iframe width="690" height="500"
+        src="https://www.youtube.com/embed/dQw4w9WgXcQ" frameborder="0" 
+        allowfullscreen></iframe>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      © <span id="year"></span> El chamo garfield — Todos los derechos reservados
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const menuToggle = document.getElementById('menuToggle');
+      const menuDropdown = document.getElementById('menuDropdown');
+
+      if (menuToggle && menuDropdown) {
+        menuToggle.addEventListener('click', function (e) {
+          e.preventDefault();
+          const open = menuDropdown.getAttribute('aria-hidden') === 'false';
+          menuDropdown.setAttribute('aria-hidden', String(!open));
+          menuToggle.setAttribute('aria-expanded', String(!open));
+          menuDropdown.classList.toggle('open');
+        });
+
+        document.addEventListener('click', function (ev) {
+          if (!menuToggle.contains(ev.target) && !menuDropdown.contains(ev.target)) {
+            menuDropdown.setAttribute('aria-hidden', 'true');
+            menuToggle.setAttribute('aria-expanded', 'false');
+            menuDropdown.classList.remove('open');
+          }
+        });
+      }
+
+      const yearEl = document.getElementById('year');
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+      // Verificar sesión y mostrar perfil si está logueado
+      const usuarioActual = localStorage.getItem('usuarioActual');
+      const userType = localStorage.getItem('userType');
+      const loginLink = document.getElementById('loginLink');
+      const userProfile = document.getElementById('userProfile');
+      const profileName = document.getElementById('profileName');
+      const adminPanelLink = document.getElementById('adminPanelLink');
+      
+      if (usuarioActual) {
+        // Ocultar "Iniciar Sesión" y mostrar perfil
+        loginLink.classList.add('oculto');
+        userProfile.classList.remove('oculto');
+        
+        // Actualizar el nombre y tipo de usuario
+        const userIcon = userType === 'admin' ? '👑' : '👤';
+        profileName.textContent = `${userIcon} ${usuarioActual}`;
+        
+        // Mostrar panel admin solo si es administrador
+        if (userType === 'admin') {
+          adminPanelLink.classList.remove('oculto');
+        }
+      }
+    });
+
+    function cerrarSesion() {
+      if (confirm('¿Estás seguro de que quieres cerrar sesión?')) {
+        localStorage.removeItem('usuarioActual');
+        localStorage.removeItem('userType');
+        localStorage.removeItem('loginTime');
+        alert('👋 Sesión cerrada correctamente');
+        window.location.href = 'Iniciar sesion.html';
+      }
+    }
+  </script>
+</body>
+</html>

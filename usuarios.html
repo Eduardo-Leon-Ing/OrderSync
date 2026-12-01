@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gestión de Usuarios - El chamo garfield</title>
+  <link rel="stylesheet" href="styles.css?v=20261024" />
+  <script src="js/app.js?v=20261024"></script>
+  <style>
+    /* ── Stats ── */
+    .stats-usuarios {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .stat-u {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 18px 14px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.07);
+      transition: transform .2s;
+    }
+    .stat-u:hover { transform: translateY(-3px); }
+    .stat-u-num {
+      font-family: var(--font-title);
+      font-size: 2.2rem;
+      letter-spacing: 1px;
+      color: var(--accent-gold);
+      line-height: 1;
+    }
+    .stat-u-label { font-size: 0.78rem; color: #888; margin-top: 4px; }
+    .stat-u.s-admin    .stat-u-num { color: #ef4444; }
+    .stat-u.s-empleado .stat-u-num { color: #eab308; }
+    .stat-u.s-usuario  .stat-u-num { color: #22c55e; }
+
+    /* ── Toolbar ── */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .toolbar-search {
+      flex: 1;
+      min-width: 180px;
+      position: relative;
+    }
+    .toolbar-search input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      background: rgba(255,255,255,0.05);
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .toolbar-search input:focus { border-color: var(--accent); }
+    .toolbar-search::before {
+      content: "🔍";
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.9rem;
+    }
+    .toolbar select {
+      padding: 10px 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      background: rgba(255,255,255,0.05);
+      color: #fff;
+      font-size: 0.88rem;
+      outline: none;
+      cursor: pointer;
+    }
+    .toolbar select option { background: #1b1b1c; }
+    .toolbar-right { display: flex; gap: 8px; margin-left: auto; }
+    .btn-nuevo {
+      padding: 10px 18px;
+      background: linear-gradient(180deg, var(--accent-gold), var(--accent));
+      color: #1a1006;
+      border: none;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(255,122,0,0.25);
+      transition: all .2s;
+      white-space: nowrap;
+    }
+    .btn-nuevo:hover { background: linear-gradient(180deg, #ffd97a, #ff8c1a); transform: translateY(-1px); }
+    .btn-csv {
+      padding: 10px 14px;
+      background: rgba(34,197,94,0.15);
+      color: #22c55e;
+      border: 1px solid rgba(34,197,94,0.3);
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all .2s;
+      white-space: nowrap;
+    }
+    .btn-csv:hover { background: rgba(34,197,94,0.25); }
+    .contador { font-size: 0.82rem; color: #666; align-self: center; }
+
+    /* ── Tabla ── */
+    .tabla-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.07);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    thead th {
+      padding: 12px 14px;
+      background: rgba(255,255,255,0.04);
+      color: #aaa;
+      font-weight: 700;
+      text-align: left;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      white-space: nowrap;
+    }
+    tbody tr {
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      transition: background .15s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,0.03); }
+    tbody td { padding: 12px 14px; color: #ddd; vertical-align: middle; }
+
+    .usr-cell { display: flex; align-items: center; gap: 10px; }
+    .usr-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, var(--accent-gold), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #1a1006;
+      flex-shrink: 0;
+    }
+    .usr-name { font-weight: 600; color: #fff; }
+    .usr-sub  { font-size: 0.78rem; color: #666; margin-top: 1px; }
+
+    /* ── Badges ── */
+    .badge-tipo {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-admin    { background: rgba(239,68,68,0.18);  color: #ef4444; }
+    .badge-empleado { background: rgba(234,179,8,0.18);  color: #eab308; }
+    .badge-usuario  { background: rgba(34,197,94,0.18);  color: #22c55e; }
+
+    /* ── Acciones ── */
+    .acciones-cell { display: flex; gap: 6px; }
+    .btn-accion {
+      width: 32px; height: 32px;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .18s;
+    }
+    .btn-editar   { background: rgba(255,122,0,0.15);  color: #ff7a00; }
+    .btn-editar:hover { background: rgba(255,122,0,0.3); }
+    .btn-pass     { background: rgba(234,179,8,0.15);   color: #eab308; }
+    .btn-pass:hover { background: rgba(234,179,8,0.3); }
+    .btn-eliminar { background: rgba(239,68,68,0.15);   color: #ef4444; }
+    .btn-eliminar:hover { background: rgba(239,68,68,0.3); }
+    .btn-disabled { opacity: 0.3; cursor: not-allowed !important; }
+
+    /* ── Spinner ── */
+    #spinner {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 60px 0;
+    }
+    .spinner-ring {
+      width: 40px; height: 40px;
+      border: 4px solid rgba(255,122,0,0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Modales ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.activo { display: flex; }
+    .modal-box {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 32px;
+      width: 100%;
+      max-width: 460px;
+      border: 1px solid rgba(255,255,255,0.1);
+      animation: fadeIn .25s forwards;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .modal-title {
+      font-family: var(--font-title);
+      font-size: 1.3rem;
+      letter-spacing: .5px;
+      color: var(--accent-gold);
+      font-weight: 400;
+    }
+    .btn-cerrar-modal {
+      background: none;
+      border: none;
+      color: #888;
+      font-size: 1.4rem;
+      cursor: pointer;
+      line-height: 1;
+      transition: color .2s;
+    }
+    .btn-cerrar-modal:hover { color: #fff; }
+    .modal-form { display: flex; flex-direction: column; gap: 14px; }
+    .modal-form label { font-size: 0.82rem; color: #aaa; margin-bottom: 3px; display: block; }
+    .modal-form input,
+    .modal-form select {
+      width: 100%;
+      padding: 10px 13px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      background: rgba(255,255,255,0.05);
+      color: #fff;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .modal-form input:focus,
+    .modal-form select:focus { border-color: var(--accent); }
+    .modal-form input[readonly] { opacity: .45; cursor: not-allowed; }
+    .modal-form select option   { background: #1b1b1c; }
+    .modal-form select:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-modal-submit {
+      padding: 12px;
+      background: linear-gradient(180deg, var(--accent-gold), var(--accent));
+      color: #1a1006;
+      border: none;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-top: 4px;
+      box-shadow: 0 4px 12px rgba(255,122,0,0.25);
+      transition: all .2s;
+    }
+    .btn-modal-submit:hover { background: linear-gradient(180deg, #ffd97a, #ff8c1a); transform: translateY(-1px); }
+    .btn-modal-danger {
+      padding: 12px;
+      background: linear-gradient(180deg, #ff5a3c, var(--danger));
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-top: 4px;
+      box-shadow: 0 4px 12px rgba(224,37,37,0.25);
+      transition: all .2s;
+    }
+    .btn-modal-danger:hover { background: linear-gradient(180deg, #ff7a5c, #ff3b3b); transform: translateY(-1px); }
+    .btn-modal-cancel {
+      padding: 11px;
+      background: rgba(255,255,255,0.07);
+      color: #aaa;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .btn-modal-cancel:hover { background: rgba(255,255,255,0.12); color: #fff; }
+    .eliminar-info {
+      text-align: center;
+      padding: 16px 0;
+      color: #ddd;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .eliminar-info strong { color: #ef4444; }
+
+    /* ── Mensajes ── */
+    .msg { padding: 9px 12px; border-radius: 8px; font-size: 0.85rem; }
+    .msg.error   { background: rgba(239,68,68,0.15);  color: #ef4444; }
+    .msg.success { background: rgba(34,197,94,0.15);  color: #22c55e; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      padding: 13px 20px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity .3s, transform .3s;
+    }
+    .toast.activo { opacity: 1; transform: translateY(0); }
+    .toast-success { background: rgba(34,197,94,0.2);  color: #22c55e; border: 1px solid rgba(34,197,94,0.35); }
+    .toast-error   { background: rgba(239,68,68,0.2);  color: #ef4444; border: 1px solid rgba(239,68,68,0.35); }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .toolbar-right { margin-left: 0; }
+      .modal-box { padding: 22px 16px; }
+      tbody td:nth-child(2),
+      tbody td:nth-child(4) { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header" data-cabecera="admin" data-activa="usuarios" data-roles="admin"></header>
+
+  <!-- NAV ADMIN -->
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="section">
+    <div class="admin-container">
+      <h1 class="admin-title">👥 Gestión de Usuarios</h1>
+
+      <!-- ESTADÍSTICAS -->
+      <div class="stats-usuarios">
+        <div class="stat-u">
+          <div class="stat-u-num" id="statTotal">—</div>
+          <div class="stat-u-label">Total usuarios</div>
+        </div>
+        <div class="stat-u s-admin">
+          <div class="stat-u-num" id="statAdmin">—</div>
+          <div class="stat-u-label">🔐 Admins</div>
+        </div>
+        <div class="stat-u s-empleado">
+          <div class="stat-u-num" id="statEmpleado">—</div>
+          <div class="stat-u-label">👷 Empleados</div>
+        </div>
+        <div class="stat-u s-usuario">
+          <div class="stat-u-num" id="statUsuario">—</div>
+          <div class="stat-u-label">👤 Clientes</div>
+        </div>
+      </div>
+
+      <!-- TOOLBAR -->
+      <div class="toolbar">
+        <div class="toolbar-search">
+          <input type="text" id="inputBuscar" placeholder="Buscar por usuario, nombre o correo…" />
+        </div>
+        <select id="filtrTipo">
+          <option value="">Todos los tipos</option>
+          <option value="admin">🔐 Admin</option>
+          <option value="empleado">👷 Empleado</option>
+          <option value="usuario">👤 Usuario</option>
+        </select>
+        <span class="contador" id="contadorResultados">—</span>
+        <div class="toolbar-right">
+          <button class="btn-csv"   onclick="exportarCSV()">📥 Exportar CSV</button>
+          <button class="btn-nuevo" onclick="abrirCrear()">➕ Nuevo Usuario</button>
+        </div>
+      </div>
+
+      <!-- TABLA -->
+      <div class="tabla-wrap">
+        <div id="spinner"><div class="spinner-ring"></div></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Usuario</th>
+              <th>Correo</th>
+              <th>Tipo</th>
+              <th>Teléfono</th>
+              <th>Registro</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tablaUsuarios">
+            <tr><td colspan="6" style="text-align:center;padding:40px;color:#555;">Cargando usuarios…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </main>
+
+  <footer id="pieSitio" data-variante="compacto"></footer>
+
+  <!-- ======================================================
+       MODAL: EDITAR USUARIO
+  ====================================================== -->
+  <div class="modal-overlay" id="modalEditar">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title">✏️ Editar Usuario</span>
+        <button class="btn-cerrar-modal" onclick="cerrarModal('modalEditar')">×</button>
+      </div>
+      <form class="modal-form" id="formEditar">
+        <input type="hidden" id="editId" />
+        <div>
+          <label>👤 Usuario</label>
+          <input type="text" id="editUsuario" readonly />
+        </div>
+        <div>
+          <label>📛 Nombre completo</label>
+          <input type="text" id="editNombre" placeholder="Nombre completo" minlength="3" maxlength="150" pattern="[A-Za-zÀ-ÖØ-öø-ÿ\s'.-]+" title="Solo letras, espacios y caracteres especiales básicos" />
+        </div>
+        <div>
+          <label>📧 Correo</label>
+          <input type="email" id="editCorreo" placeholder="correo@ejemplo.com" maxlength="150" />
+        </div>
+        <div>
+          <label>📞 Teléfono</label>
+          <input type="tel" id="editTelefono" placeholder="Número de contacto" pattern="[0-9]{7,10}" title="Debe contener entre 7 y 10 dígitos" />
+        </div>
+        <div>
+          <label>📍 Dirección</label>
+          <input type="text" id="editDireccion" placeholder="Dirección" minlength="5" maxlength="255" />
+        </div>
+        <div>
+          <label>🏷️ Tipo de cuenta</label>
+          <select id="editTipo">
+            <option value="usuario">👤 Usuario</option>
+            <option value="empleado">👷 Empleado</option>
+            <option value="admin">🔐 Admin</option>
+          </select>
+        </div>
+        <div id="editMsg"></div>
+        <button type="submit" class="btn-modal-submit">💾 Guardar Cambios</button>
+        <button type="button" class="btn-modal-cancel" onclick="cerrarModal('modalEditar')">Cancelar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================
+       MODAL: RESETEAR CONTRASEÑA
+  ====================================================== -->
+  <div class="modal-overlay" id="modalReset">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title">🔑 Resetear Contraseña</span>
+        <button class="btn-cerrar-modal" onclick="cerrarModal('modalReset')">×</button>
+      </div>
+      <p style="color:#888; font-size:0.88rem; margin-bottom:18px;">
+        Establecer nueva contraseña para: <strong id="resetUsuarioNombre" style="color:#ffc94a;"></strong>
+      </p>
+      <form class="modal-form" id="formReset">
+        <input type="hidden" id="resetId" />
+        <div>
+          <label>🔒 Nueva contraseña</label>
+          <input type="password" id="resetPass" placeholder="Mínimo 6 caracteres" minlength="6" maxlength="255" required />
+        </div>
+        <div>
+          <label>🔒 Confirmar contraseña</label>
+          <input type="password" id="resetConfirmar" placeholder="Repite la contraseña" minlength="6" maxlength="255" required />
+        </div>
+        <div id="resetMsg"></div>
+        <button type="submit" class="btn-modal-submit">🔐 Cambiar Contraseña</button>
+        <button type="button" class="btn-modal-cancel" onclick="cerrarModal('modalReset')">Cancelar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================
+       MODAL: CREAR USUARIO
+  ====================================================== -->
+  <div class="modal-overlay" id="modalCrear">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title">➕ Nuevo Usuario</span>
+        <button class="btn-cerrar-modal" onclick="cerrarModal('modalCrear')">×</button>
+      </div>
+      <form class="modal-form" id="formCrear">
+        <div>
+          <label>👤 Usuario</label>
+          <input type="text" id="crearUsuario" placeholder="Nombre de usuario" minlength="3" maxlength="50" pattern="[A-Za-z0-9_.-]+" title="Solo letras, números, guiones y guiones bajos" required />
+        </div>
+        <div>
+          <label>🔒 Contraseña</label>
+          <input type="password" id="crearPassword" placeholder="Mínimo 6 caracteres" minlength="6" maxlength="255" required />
+        </div>
+        <div>
+          <label>🔒 Confirmar contraseña</label>
+          <input type="password" id="crearConfirmar" placeholder="Repite la contraseña" minlength="6" maxlength="255" required />
+        </div>
+        <div>
+          <label>🏷️ Tipo de cuenta</label>
+          <select id="crearTipo">
+            <option value="usuario">👤 Usuario</option>
+            <option value="empleado">👷 Empleado</option>
+            <option value="admin">🔐 Admin</option>
+          </select>
+        </div>
+        <div id="crearMsg"></div>
+        <button type="submit" class="btn-modal-submit">✅ Crear Usuario</button>
+        <button type="button" class="btn-modal-cancel" onclick="cerrarModal('modalCrear')">Cancelar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================
+       MODAL: CONFIRMAR ELIMINACIÓN
+  ====================================================== -->
+  <div class="modal-overlay" id="modalEliminar">
+    <div class="modal-box" style="max-width:380px;">
+      <div class="modal-header">
+        <span class="modal-title">⚠️ Eliminar Usuario</span>
+        <button class="btn-cerrar-modal" onclick="cerrarModal('modalEliminar')">×</button>
+      </div>
+      <div class="eliminar-info">
+        ¿Estás seguro de que deseas eliminar al usuario<br>
+        <strong id="eliminarNombre"></strong>?<br>
+        <span style="font-size:0.82rem;color:#666;">Esta acción no se puede deshacer.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px;">
+        <button class="btn-modal-danger"  id="btnConfirmarEliminar">🗑️ Sí, eliminar</button>
+        <button class="btn-modal-cancel"  onclick="cerrarModal('modalEliminar')">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script src="js/validaciones.js?v=20261024"></script>
+  <script src="js/usuarios.js?v=20261024"></script>
+</body>
+</html>

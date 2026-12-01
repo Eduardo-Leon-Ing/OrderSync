@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>El chamo garfield</title>
+  <link rel="stylesheet" href="styles.css?v=20261024" />
+  <script src="js/app.js?v=20261024"></script>
+</head>
+<body>
+
+  <!-- TOPBAR (los textos se cambian en Apariencia) -->
+  <div class="topbar">
+    <div>🕒 Nuestro horario: <strong data-sitio="topbar_horario">1:00 PM - 11:00 PM</strong></div>
+    <div>📍 <span data-sitio="topbar_ubicacion">Portal 20 de Julio</span></div>
+  </div>
+
+  <!-- Header, menú y footer los dibuja js/app.js -->
+  <header class="header" data-cabecera="cliente"></header>
+
+  <main>
+    <!-- BANNER (imagen y textos se cambian en Apariencia) -->
+    <section class="hero" data-sitio-fondo="banner_imagen">
+      <div class="hero-left">
+        <div class="hero-mascota">
+          <img src="imagenes/Portada el chamo garfield.jpeg" data-sitio-img="banner_mascota" alt="El chamo Garfield, nuestra mascota">
+        </div>
+        <h1 data-sitio="banner_titulo">¿Qué te provoca hoy?</h1>
+        <p class="eslogan"><span data-sitio="banner_eslogan" style="color:inherit;">Pruébalo,</span> <span data-sitio="banner_eslogan_destacado">no dejes que te lo cuenten</span></p>
+        <p class="subtitle" data-sitio="banner_subtitulo">Comida callejera con sabor a hogar — El chamo garfield</p>
+        <div class="hero-cta">
+          <a class="btn menu-btn" href="#menu">VER MENÚ</a>
+          <a class="btn order-btn" href="https://wa.me/573228857684" data-sitio-wa target="_blank" rel="noopener">PEDIR DOMICILIO</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- MENÚ (las imágenes de cada categoría se cambian en Apariencia) -->
+    <section id="menu" class="section container">
+      <h2 class="section-title">Menú</h2>
+      <div class="grid grid-cards">
+        <a class="card" href="hamburguesas.html">
+          <img src="imagenes/hamburguesa1.jpeg" data-sitio-img="portada_hamburguesas" alt="Hamburguesas">
+          <div class="card-title">Hamburguesas</div>
+        </a>
+        <a class="card" href="perros.html">
+          <img src="imagenes/perro1.jpeg" data-sitio-img="portada_perros" alt="Perros">
+          <div class="card-title">Perros</div>
+        </a>
+        <a class="card" href="salchipapas.html">
+          <img src="imagenes/salchipapas1.jpeg" data-sitio-img="portada_salchipapas" alt="Salchipapas">
+          <div class="card-title">Salchipapas</div>
+        </a>
+        <a class="card" href="arepas.html">
+          <img src="imagenes/arepa1.jpg" data-sitio-img="portada_arepas" alt="Arepas">
+          <div class="card-title">Arepas</div>
+        </a>
+        <a class="card" href="clubhouse.html">
+          <img src="imagenes/clubhouse1.jpg" data-sitio-img="portada_clubhouse" alt="Clubhouse">
+          <div class="card-title">Clubhouse</div>
+        </a>
+        <a class="card" href="Shawarma.html">
+          <img src="imagenes/shawarma1.jpeg" data-sitio-img="portada_shawarma" alt="Shawarma">
+          <div class="card-title">Shawarma</div>
+        </a>
+        <a class="card" href="bebidas.html">
+          <img src="imagenes/fondogris.jpg" data-sitio-img="portada_bebidas" alt="Bebidas">
+          <div class="card-title">Bebidas</div>
+        </a>
+      </div>
+    </section>
+    <!-- Los datos de contacto están en el footer (id="contacto") -->
+  </main>
+
+  <footer id="pieSitio"></footer>
+
+  <!-- MODAL DEL CARRITO -->
+  <div id="carritoModal" class="carrito-modal">
+    <div class="carrito-contenido">
+      <div class="carrito-header">
+        <h2>🛒 Tu Carrito</h2>
+        <button class="cerrar-carrito" onclick="cerrarCarrito()">×</button>
+      </div>
+      <div id="carritoItems" class="carrito-items"></div>
+      <div class="carrito-total">
+        <h3>Total: <span id="carritoTotal">$0</span></h3>
+      </div>
+      <div class="carrito-acciones">
+        <button class="btn-vaciar" onclick="vaciarCarrito()">Vaciar Carrito</button>
+        <button class="btn-comprar" onclick="enviarPorWhatsApp()">📱 Comprar por WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/carrito.js?v=20261024"></script>
+</body>
+</html>

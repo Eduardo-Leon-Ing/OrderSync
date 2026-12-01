@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Clubhouse - El chamo garfield</title>
+  <link rel="stylesheet" href="styles.css?v=20261024" />
+  <script src="js/app.js?v=20261024"></script>
+</head>
+<body>
+
+  <!-- Header, menú y footer los dibuja js/app.js -->
+  <header class="header" data-cabecera="cliente"></header>
+
+  <main class="section container">
+    <h1 class="section-title">Nuestros Clubhouse</h1>
+    <div class="grid grid-cards" id="gridCatalogo">
+      <!-- Tarjetas de respaldo: se reemplazan si la categoría tiene productos en la base de datos -->
+      <div class="card">
+        <img src="imagenes/clubhouse1.jpg" alt="clubhouse Sencillo">
+        <div class="card-title">Sencillo</div>
+        <p>Filete de pollo, huevo, jamon, queso, papas francesas y salsas.</p>
+        <div class="card-precio">$15.000</div>
+        <button class="btn-agregar" onclick="agregarAlCarrito(&quot;Clubhouse Sencillo&quot;, 15000, &quot;Clubhouse&quot;)">
+          🛒 Agregar al Carrito
+        </button>
+      </div>
+      <div class="card">
+        <img src="imagenes/clubhouse1.jpg" alt="clubhouse Especial">
+        <div class="card-title">Especial</div>
+        <p>Filete de pollo, huevo, jamon, queso, tocineta,lechuga, tomate, ensalada
+            rallada, papas francesas, aguacate, maiz y salsas.</p>
+        <div class="card-precio">$20.000</div>
+        <button class="btn-agregar" onclick="agregarAlCarrito(&quot;Clubhouse Especial&quot;, 20000, &quot;Clubhouse&quot;)">
+          🛒 Agregar al Carrito
+        </button>
+      </div>
+      <div class="card">
+        <img src="imagenes/clubhouse1.jpg" alt="clubhouse Full">
+        <div class="card-title">Full</div>
+        <p>Filete de pollo, huevo, jamon, queso, tocineta, lechuga, tomate,
+            ensalada rallada, papas francesas, aguacate, maiz, 
+            carne desmechada, pollo desmechado y salsas.</p>
+        <div class="card-precio">$25.000</div>
+        <button class="btn-agregar" onclick="agregarAlCarrito(&quot;Clubhouse Full&quot;, 25000, &quot;Clubhouse&quot;)">
+          🛒 Agregar al Carrito
+        </button>
+      </div>
+      <div class="card">
+        <img src="imagenes/clubhouse1.jpg" alt="clubhouse Mega">
+        <div class="card-title">Mega</div>
+        <p>Doble filete de pollo, todos los ingredientes y aderezos especiales de la casa.</p>
+        <div class="card-precio">$28.000</div>
+        <button class="btn-agregar" onclick="agregarAlCarrito(&quot;Clubhouse Mega&quot;, 28000, &quot;Clubhouse&quot;)">
+          🛒 Agregar al Carrito
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <footer id="pieSitio"></footer>
+
+  <!-- MODAL DEL CARRITO -->
+  <div id="carritoModal" class="carrito-modal">
+    <div class="carrito-contenido">
+      <div class="carrito-header">
+        <h2>🛒 Tu Carrito</h2>
+        <button class="cerrar-carrito" onclick="cerrarCarrito()">×</button>
+      </div>
+      <div id="carritoItems" class="carrito-items"></div>
+      <div class="carrito-total">
+        <h3>Total: <span id="carritoTotal">$0</span></h3>
+      </div>
+      <div class="carrito-acciones">
+        <button class="btn-vaciar" onclick="vaciarCarrito()">Vaciar Carrito</button>
+        <button class="btn-comprar" onclick="enviarPorWhatsApp()">📱 Comprar por WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORIA = 'clubhouse';
+    const IMAGEN_POR_DEFECTO = 'imagenes/clubhouse1.jpg';
+
+    document.addEventListener('DOMContentLoaded', () => cargarTarjetasCategoria());
+
+    function escHtmlCatalogo(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    async function cargarTarjetasCategoria() {
+      const grid = document.getElementById('gridCatalogo');
+      try {
+        const res       = await fetch('php/recetas_api.php?action=catalogo&categoria=' + encodeURIComponent(CATEGORIA));
+        const data      = await res.json();
+        const productos = data.productos || [];
+        const total     = data.total ?? productos.length;
+
+        if (total === 0) return; // nada configurado en la base de datos: se quedan las tarjetas de respaldo
+
+        // La imagen por defecto de la categoría se puede cambiar en Apariencia
+        const sitio = await window.APARIENCIA_LISTA;
+        const imagenDefecto = sitio['portada_' + CATEGORIA] || IMAGEN_POR_DEFECTO;
+
+        grid.innerHTML = '';
+        if (productos.length === 0) {
+          // Hay productos configurados, pero ninguno tiene stock (ingredientes o bebidas agotadas)
+          grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px 20px;color:var(--muted);">
+            😔 <strong>Por ahora no tenemos disponibilidad en esta categoría.</strong><br>
+            Estamos reabasteciendo, vuelve a intentarlo pronto.
+          </div>`;
+          return;
+        }
+
+        productos.forEach(p => {
+          const precio = parseFloat(p.precio) || 0;
+          const nombre = p.nombre_mostrar && p.nombre_mostrar.trim() ? p.nombre_mostrar : p.nombre_producto;
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <img src="${escHtmlCatalogo(p.imagen_url || imagenDefecto)}" alt="${escHtmlCatalogo(p.nombre_producto)}">
+            <div class="card-title">${escHtmlCatalogo(nombre)}</div>
+            ${p.descripcion ? `<p>${escHtmlCatalogo(p.descripcion)}</p>` : ''}
+            <div class="card-precio">$${precio.toLocaleString()}</div>
+            <button class="btn-agregar">🛒 Agregar al Carrito</button>`;
+          card.querySelector('img').addEventListener('error', function () { this.src = imagenDefecto; }, { once: true });
+          card.querySelector('button').addEventListener('click', () => agregarAlCarrito(p.nombre_producto, precio, CATEGORIA));
+          grid.appendChild(card);
+        });
+      } catch (e) {
+        console.warn('No se pudieron cargar productos dinámicos, usando tarjetas de respaldo.');
+      }
+    }
+  </script>
+
+  <script src="js/carrito.js?v=20261024"></script>
+</body>
+</html>

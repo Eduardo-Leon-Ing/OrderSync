@@ -1,0 +1,8 @@
+# Configuración privada (contraseña de la base, códigos de acceso)
+php/config.local.php
+
+# Imágenes que suben los usuarios desde el sitio
+imagenes/perfiles/*
+!imagenes/perfiles/.gitkeep
+imagenes/sitio/*
+!imagenes/sitio/.gitkeep

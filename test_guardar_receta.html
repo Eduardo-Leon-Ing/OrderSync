@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Test - Guardar Receta</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #1a1a1a; color: white; }
+        .form-group { margin: 15px 0; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select { padding: 8px; width: 300px; }
+        button { padding: 10px 20px; background: #4CAF50; color: white; border: none; cursor: pointer; }
+        #resultado { margin-top: 20px; padding: 15px; background: #2a2a2a; border-radius: 5px; }
+        .error { color: #ff4444; }
+        .success { color: #44ff44; }
+    </style>
+</head>
+<body>
+    <h1>Test - Guardar Receta Simple</h1>
+    
+    <div class="form-group">
+        <label>Producto:</label>
+        <input type="text" id="producto" value="Hamburguesa Test">
+    </div>
+
+    <div class="form-group">
+        <label>Ingrediente:</label>
+        <select id="ingrediente"></select>
+    </div>
+
+    <div class="form-group">
+        <label>Cantidad:</label>
+        <input type="number" id="cantidad" value="110" step="0.01">
+    </div>
+
+    <div class="form-group">
+        <label>Unidad:</label>
+        <select id="unidad">
+            <option value="g">Gramos (g)</option>
+            <option value="kg">Kilogramos (kg)</option>
+            <option value="unidad">Unidad</option>
+        </select>
+    </div>
+
+    <button onclick="guardar()">💾 Guardar Receta</button>
+    
+    <div id="resultado"></div>
+
+    <script>
+        const resultado = document.getElementById('resultado');
+        
+        // Cargar ingredientes al iniciar
+        async function cargarIngredientes() {
+            try {
+                resultado.innerHTML = '⏳ Cargando ingredientes...';
+                const res = await fetch('php/recetas_api.php?action=ingredientes');
+                const data = await res.json();
+                
+                console.log('Ingredientes recibidos:', data);
+                
+                const select = document.getElementById('ingrediente');
+                select.innerHTML = '<option value="">Seleccionar...</option>';
+                
+                data.forEach(ing => {
+                    const option = document.createElement('option');
+                    option.value = ing.id;
+                    option.textContent = `${ing.nombre} (${ing.unidad})`;
+                    select.appendChild(option);
+                });
+                
+                resultado.innerHTML = `<span class="success">✅ ${data.length} ingredientes cargados</span>`;
+            } catch (error) {
+                resultado.innerHTML = `<span class="error">❌ Error cargando ingredientes: ${error.message}</span>`;
+                console.error('Error:', error);
+            }
+        }
+
+        async function guardar() {
+            const producto = document.getElementById('producto').value.trim();
+            const ingrediente_id = parseInt(document.getElementById('ingrediente').value);
+            const cantidad = parseFloat(document.getElementById('cantidad').value);
+            const unidad = document.getElementById('unidad').value;
+
+            if (!producto) {
+                alert('❌ Escribe el nombre del producto');
+                return;
+            }
+
+            if (!ingrediente_id || isNaN(ingrediente_id)) {
+                alert('❌ Selecciona un ingrediente');
+                return;
+            }
+
+            if (!cantidad || cantidad <= 0) {
+                alert('❌ Ingresa una cantidad válida');
+                return;
+            }
+
+            if (!unidad) {
+                alert('❌ Selecciona una unidad');
+                return;
+            }
+
+            const datos = {
+                nombre_producto: producto,
+                ingredientes: [{
+                    ingrediente_id: ingrediente_id,
+                    cantidad_receta: cantidad,
+                    unidad_medida: unidad
+                }]
+            };
+
+            console.log('📤 Enviando:', datos);
+            resultado.innerHTML = '⏳ Guardando...';
+
+            try {
+                const res = await fetch('php/recetas_api.php?action=guardar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(datos)
+                });
+
+                const result = await res.json();
+                console.log('📥 Respuesta:', result);
+
+                if (result.success) {
+                    resultado.innerHTML = `<span class="success">✅ ${result.mensaje || 'Guardado correctamente'}</span>`;
+                } else {
+                    resultado.innerHTML = `<span class="error">❌ Error: ${result.error || 'Desconocido'}</span>`;
+                    if (result.errores) {
+                        console.error('Errores detallados:', result.errores);
+                        resultado.innerHTML += '<br>' + result.errores.join('<br>');
+                    }
+                }
+            } catch (error) {
+                resultado.innerHTML = `<span class="error">❌ Error de conexión: ${error.message}</span>`;
+                console.error('Error:', error);
+            }
+        }
+
+        // Cargar ingredientes al iniciar
+        cargarIngredientes();
+    </script>
+</body>
+</html>

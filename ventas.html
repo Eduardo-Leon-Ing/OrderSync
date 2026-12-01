@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ventas - El chamo garfield</title>
+  <link rel="stylesheet" href="styles.css?v=20261024" />
+  <script src="js/app.js?v=20261024"></script>
+</head>
+<body>
+
+  <header class="header" data-cabecera="admin" data-activa="ventas" data-roles="admin,empleado"></header>
+
+  <main class="section">
+    <div class="admin-container">
+      <h1 class="admin-title">Gestión de Ventas</h1>
+
+      <div class="admin-layout">
+
+        <!-- IZQUIERDA: FORMULARIO + ESTADÍSTICAS -->
+        <div>
+          <div class="admin-form">
+            <h2 id="formTituloVenta">Nueva Venta</h2>
+            <form id="ventaForm">
+              <input type="hidden" id="editIndexVenta" value="-1">
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="cliente">👤 Cliente</label>
+                  <input type="text" id="cliente" list="listaClientes" placeholder="Nombre del cliente" minlength="3" maxlength="150" pattern="[A-Za-zÀ-ÖØ-öø-ÿ\s'.-]+" title="Solo se permiten letras, espacios y caracteres especiales básicos" required autocomplete="off">
+                  <datalist id="listaClientes"></datalist>
+                </div>
+                <div class="form-group">
+                  <label for="producto">🍽️ Producto</label>
+                  <select id="producto" required>
+                    <option value="">Seleccionar producto...</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="cantidadVenta">🔢 Cantidad</label>
+                  <input type="number" id="cantidadVenta" placeholder="0" min="1" step="1" required>
+                </div>
+                <div class="form-group">
+                  <label for="precioUnitario">💰 Precio Unitario ($)</label>
+                  <input type="number" id="precioUnitario" placeholder="0.00" min="0" step="0.01" required>
+                </div>
+                <div class="form-group">
+                  <label for="totalVenta">💵 Total ($)</label>
+                  <input type="number" id="totalVenta" placeholder="0.00" readonly>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="tipoVenta">🏪 Tipo de Venta</label>
+                  <select id="tipoVenta" required>
+                    <option value="">Seleccionar tipo</option>
+                    <option value="local">🏠 Venta en Local</option>
+                    <option value="domicilio">🚚 Domicilio</option>
+                    <option value="pedido">📞 Pedido por Teléfono</option>
+                    <option value="online">🌐 Venta Online</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="metodoPago">💳 Método de Pago</label>
+                  <select id="metodoPago" required>
+                    <option value="">Seleccionar método</option>
+                    <option value="efectivo">💵 Efectivo</option>
+                    <option value="tarjeta">💳 Tarjeta</option>
+                    <option value="transferencia">🏦 Transferencia</option>
+                    <option value="nequi">📱 Nequi</option>
+                    <option value="daviplata">📱 Daviplata</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="observacionesVenta">💬 Observaciones</label>
+                <textarea id="observacionesVenta" placeholder="Notas adicionales sobre la venta..." rows="3"></textarea>
+              </div>
+
+              <div class="form-buttons">
+                <button type="submit" class="btn-principal" id="submitButtonVenta">➕ Registrar Venta</button>
+                <button type="button" class="btn-cancelar" id="cancelEditButtonVenta" style="display:none;">❌ Cancelar Edición</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- ESTADÍSTICAS debajo del formulario -->
+          <div class="stats-container" style="margin-top:20px;">
+            <div class="stat-card">
+              <h3>💰 Total Vendido Hoy</h3>
+              <p id="totalHoy">$0.00</p>
+            </div>
+            <div class="stat-card">
+              <h3>📦 Ventas del Mes</h3>
+              <p id="ventasMes" style="font-size:1rem;">0 ventas · $0.00</p>
+            </div>
+            <div class="stat-card">
+              <h3>🏪 Método Más Usado</h3>
+              <p id="metodoPopular">-</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- DERECHA: LISTA -->
+        <div class="admin-list">
+          <h2>Historial de Ventas</h2>
+          <div class="filtros-ventas">
+            <div class="filtro-fecha-grupo">
+              <label for="filtroFechaDesde">📅 Desde</label>
+              <input type="date" id="filtroFechaDesde">
+            </div>
+            <div class="filtro-fecha-grupo">
+              <label for="filtroFechaHasta">📅 Hasta</label>
+              <input type="date" id="filtroFechaHasta">
+            </div>
+            <select id="filtroTipo">
+              <option value="">Todos los tipos</option>
+              <option value="local">Venta en Local</option>
+              <option value="domicilio">Domicilio</option>
+              <option value="pedido">Pedido por Teléfono</option>
+              <option value="online">Venta Online</option>
+            </select>
+            <button onclick="aplicarFiltros()" class="btn-accion">🔍 Filtrar</button>
+            <button onclick="limpiarFiltros()" class="btn-cancelar">🔄 Limpiar</button>
+          </div>
+          <div id="listaVentas">
+            <div class="lista-vacia">No hay ventas registradas</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer id="pieSitio" data-variante="compacto"></footer>
+
+  <script src="js/validaciones.js?v=20261024"></script>
+  <script src="js/ventas.js?v=20261024"></script>
+</body>
+</html>

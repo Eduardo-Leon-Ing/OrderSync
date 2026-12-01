@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Recetas - El chamo garfield</title>
+  <link rel="stylesheet" href="styles.css?v=20261024" />
+  <script src="js/app.js?v=20261024"></script>
+</head>
+<body>
+
+  <header class="header" data-cabecera="admin" data-activa="recetas" data-roles="admin"></header>
+
+  <main class="section">
+    <div class="admin-container">
+      <h1 class="admin-title">Gestión de Recetas</h1>
+      <p style="text-align:center; color:var(--muted); margin-top:-15px; margin-bottom:25px;">
+        Asocia ingredientes del inventario a cada producto. Al registrar una venta, el stock se descuenta automáticamente.
+      </p>
+
+      <div class="admin-layout">
+
+        <!-- IZQUIERDA: FORMULARIO -->
+        <div class="admin-form">
+          <h2>Agregar Ingredientes a Receta</h2>
+          <form id="recetaForm">
+
+            <div class="form-group">
+              <label for="nombreProducto">🍔 Producto</label>
+              <input type="text" id="nombreProducto" list="listaProductosExistentes"
+                     placeholder="Ej: Hamburguesa, Arepa, Perro..." minlength="3" maxlength="100" required autocomplete="off">
+              <datalist id="listaProductosExistentes"></datalist>
+              <small style="color:var(--muted); margin-top:4px; display:block;">
+                Escribe un nombre nuevo o elige uno existente de la lista para agregarle más ingredientes.
+              </small>
+            </div>
+
+            <hr style="border-color:var(--border); margin:18px 0;">
+
+            <!-- Tabla con TODAS las filas de ingredientes que se van a guardar -->
+            <table class="receta-tabla">
+              <thead>
+                <tr>
+                  <th>Ingrediente</th>
+                  <th>Cantidad por unidad de producto</th>
+                  <th>Unidad de Medida del Producto</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="filasRecetaBody">
+                <!-- Las filas se generan por JS, empieza con una -->
+              </tbody>
+            </table>
+
+            <div class="form-buttons" style="margin-top:12px;">
+              <button type="button" class="btn-cancelar" id="btnAgregarFila">➕ Agregar otra fila</button>
+            </div>
+
+            <div class="form-buttons" style="margin-top:14px;">
+              <button type="submit" class="btn-principal" id="btnGuardarReceta">💾 Guardar Receta (todos los ingredientes de la tabla)</button>
+            </div>
+          </form>
+
+          <!-- Aviso informativo -->
+          <div class="receta-aviso">
+            <p>💡 <strong>¿Cómo funciona?</strong></p>
+            <ul>
+              <li>Escribe el producto, llena todas las filas que necesites (usa "➕ Agregar otra fila" para más) y pulsa <strong>Guardar Receta</strong> una sola vez para guardarlas todas juntas.</li>
+              <li>Define cuánto de cada ingrediente usa <strong>1 unidad</strong> del producto, junto con su unidad de medida.</li>
+              <li>Si vendes <strong>3 hamburguesas</strong>, el sistema descuenta <strong>×3</strong> de cada ingrediente.</li>
+              <li>Si el producto no tiene receta definida, la venta se registra pero no se descuenta stock.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- DERECHA: LISTA DE RECETAS -->
+        <div class="admin-list">
+          <h2>📖 Recetas Definidas</h2>
+
+          <!-- CU003: Consultar receta / ingrediente y su stock -->
+          <div class="inv-buscador">
+            <input type="text" id="buscarReceta" placeholder="🔍 Buscar producto o ingrediente..." autocomplete="off">
+            <select id="filtroStockReceta">
+              <option value="">Todas</option>
+              <option value="sin_stock">🔴 Con ingrediente sin stock</option>
+            </select>
+          </div>
+          <div class="inv-resumen" id="recetaResumen"></div>
+
+          <div id="listaRecetas">
+            <div class="lista-vacia">No hay recetas definidas</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <style>
+    .inv-buscador{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap;}
+    .inv-buscador input{flex:1;min-width:200px;padding:10px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:#fff;font-size:0.9rem;}
+    .inv-buscador select{padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:#fff;font-size:0.9rem;}
+    .inv-resumen{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px;font-size:0.82rem;color:#aaa;}
+    .inv-resumen strong{color:var(--accent-gold,#ffb703);}
+    .inv-resumen .r-bajo strong{color:#ef4444;}
+  </style>
+
+  <footer id="pieSitio" data-variante="compacto"></footer>
+
+  <script src="js/validaciones.js?v=20261024"></script>
+  <script src="js/recetas.js?v=20261024"></script>
+</body>
+</html>

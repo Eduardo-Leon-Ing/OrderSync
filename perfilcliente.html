@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mi Perfil - El chamo garfield</title>
+  <link rel="stylesheet" href="styles.css?v=20261024" />
+  <script src="js/app.js?v=20261024"></script>
+  <style>
+    .pc-layout {
+      max-width: 860px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media(max-width:700px){ .pc-layout{ grid-template-columns:1fr; } }
+
+    /* ── Sidebar ── */
+    .pc-sidebar { display: flex; flex-direction: column; gap: 16px; }
+    .pc-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 24px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .pc-avatar-wrap { text-align: center; margin-bottom: 16px; }
+    .pc-avatar {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, var(--accent-gold), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.9rem; font-weight: 800; color: #1a1006;
+      margin: 0 auto 10px;
+      box-shadow: 0 6px 18px rgba(255,122,0,0.3);
+      overflow: hidden;
+    }
+    .pc-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+    .btn-cambiar-foto {
+      display: inline-block; margin: 0 auto 8px; padding: 5px 12px;
+      border-radius: 20px; border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.05); color: #ccc;
+      font-size: 0.74rem; cursor: pointer; transition: all .2s;
+    }
+    .btn-cambiar-foto:hover { background: rgba(255,122,0,0.15); border-color: var(--accent); color: #fff; }
+    .pc-name { font-family: var(--font-title); font-size: 1.2rem; color: #fff; font-weight: 400; }
+    .pc-username { font-size: 0.8rem; color: #666; margin-top: 2px; }
+    .pc-badge {
+      display: inline-block; padding: 3px 12px;
+      border-radius: 20px; font-size: 0.75rem; font-weight: 700; margin-top: 8px;
+    }
+    .badge-usuario  { background: rgba(34,197,94,0.18);  color: #22c55e; }
+    .badge-empleado { background: rgba(234,179,8,0.18);  color: #eab308; }
+    .badge-admin    { background: rgba(239,68,68,0.18);  color: #ef4444; }
+    .pc-since { font-size: 0.78rem; color: #555; margin-top: 6px; }
+
+    /* Stats mini */
+    .pc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .pc-stat {
+      background: rgba(255,255,255,0.04);
+      border-radius: 8px; padding: 12px 8px; text-align: center;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .pc-stat-num { font-family: var(--font-title); font-size: 1.4rem; color: var(--accent-gold); }
+    .pc-stat-label { font-size: 0.72rem; color: #666; margin-top: 2px; }
+
+    /* Nav tabs */
+    .pc-tabs {
+      display: flex; gap: 4px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 8px; padding: 4px;
+      margin-bottom: 20px;
+    }
+    .pc-tab {
+      flex: 1; padding: 9px 6px; text-align: center;
+      border-radius: 6px; cursor: pointer;
+      font-size: 0.82rem; font-weight: 600; color: #888;
+      transition: all .2s; border: none; background: transparent;
+    }
+    .pc-tab.activo {
+      background: linear-gradient(180deg, var(--accent-gold), var(--accent));
+      color: #1a1006;
+    }
+
+    /* ── Panel derecho ── */
+    .pc-panel { display: none; }
+    .pc-panel.activo { display: block; }
+    .pc-section-title {
+      font-size: 0.88rem; font-weight: 700;
+      color: var(--accent-gold);
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255,122,0,0.2);
+      margin-bottom: 18px;
+    }
+
+    /* Formularios */
+    .pc-form { display: flex; flex-direction: column; gap: 14px; }
+    .pc-form label { font-size: 0.8rem; color: #aaa; display: block; margin-bottom: 4px; }
+    .pc-form input {
+      width: 100%; padding: 10px 13px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      background: rgba(255,255,255,0.05);
+      color: #fff; font-size: 0.92rem; outline: none;
+    }
+    .pc-form input:focus { border-color: var(--accent); }
+    .pc-form input[readonly] { opacity: .45; cursor: not-allowed; }
+    .btn-save {
+      padding: 11px; border: none; border-radius: 8px; cursor: pointer;
+      font-weight: 800; font-size: 0.92rem;
+      background: linear-gradient(180deg, var(--accent-gold), var(--accent));
+      color: #1a1006;
+      box-shadow: 0 4px 12px rgba(255,122,0,0.25);
+      transition: all .2s; margin-top: 4px;
+    }
+    .btn-save:hover { background: linear-gradient(180deg,#ffd97a,#ff8c1a); transform: translateY(-1px); }
+    .msg { padding: 9px 12px; border-radius: 8px; font-size: 0.85rem; }
+    .msg.error   { background: rgba(239,68,68,0.15);  color: #ef4444; }
+    .msg.success { background: rgba(34,197,94,0.15);  color: #22c55e; }
+
+    /* ── Historial ── */
+    .historial-empty {
+      text-align: center; padding: 48px 20px; color: #555;
+    }
+    .historial-empty span { font-size: 2.5rem; display: block; margin-bottom: 10px; }
+    .pedido-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px; padding: 16px; margin-bottom: 12px;
+      transition: border-color .2s;
+    }
+    .pedido-card:hover { border-color: rgba(255,122,0,0.3); }
+    .pedido-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; flex-wrap: wrap; gap: 6px;
+    }
+    .pedido-producto { font-weight: 700; color: #fff; font-size: 0.95rem; }
+    .pedido-total {
+      font-family: var(--font-title); font-size: 1.1rem;
+      color: var(--accent-gold); letter-spacing: .5px;
+    }
+    .pedido-meta {
+      display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.78rem; color: #666;
+    }
+    .pedido-meta span {
+      background: rgba(255,255,255,0.05);
+      padding: 3px 9px; border-radius: 12px;
+    }
+    .pedido-meta .tag-online   { color: #60a5fa; background: rgba(96,165,250,0.1); }
+    .pedido-meta .tag-local    { color: #a78bfa; background: rgba(167,139,250,0.1); }
+    .pedido-meta .tag-transfer { color: #34d399; background: rgba(52,211,153,0.1); }
+    .pedido-meta .tag-efectivo { color: #fbbf24; background: rgba(251,191,36,0.1); }
+
+    /* Spinner historial */
+    .hist-spinner {
+      display: flex; justify-content: center; padding: 40px 0;
+    }
+    .spinner-ring {
+      width: 34px; height: 34px;
+      border: 3px solid rgba(255,122,0,0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Mis Domicilios ── */
+    .eb { display:inline-block; padding:2px 10px; border-radius:20px; font-size:0.74rem; font-weight:700; }
+    .e-preparacion { background:rgba(234,179,8,0.15); color:#eab308; }
+    .e-camino      { background:rgba(96,165,250,0.15); color:#60a5fa; }
+    .e-entregado   { background:rgba(34,197,94,0.15);  color:#22c55e; }
+    .e-cancelado   { background:rgba(239,68,68,0.15);  color:#ef4444; }
+    .dom-pedido-acciones { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+    .btn-mini {
+      padding:6px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.15);
+      background:rgba(255,255,255,0.05); color:#ccc; font-size:0.78rem; cursor:pointer; transition:all .2s;
+    }
+    .btn-mini:hover { background:rgba(255,255,255,0.1); }
+    .btn-mini.btn-mini-danger { border-color:rgba(239,68,68,0.3); color:#ef4444; }
+    .btn-mini.btn-mini-danger:hover { background:rgba(239,68,68,0.12); }
+    .btn-mini.btn-mini-success { border-color:rgba(34,197,94,0.35); color:#22c55e; font-weight:700; }
+    .btn-mini.btn-mini-success:hover { background:rgba(34,197,94,0.12); }
+  </style>
+</head>
+<body>
+
+  <header class="header" data-cabecera="cliente" data-roles=""></header>
+
+  <!-- CONTENIDO -->
+  <main class="section">
+    <div class="admin-container">
+      <h1 class="admin-title">👤 Mi Perfil</h1>
+
+      <div class="pc-layout">
+
+        <!-- ── SIDEBAR ── -->
+        <div class="pc-sidebar">
+          <div class="pc-card">
+            <div class="pc-avatar-wrap">
+              <div class="pc-avatar" id="pcAvatar">?</div>
+              <input type="file" id="inpFoto" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;">
+              <button type="button" class="btn-cambiar-foto" onclick="document.getElementById('inpFoto').click()">📷 Cambiar foto</button>
+              <div id="msgFoto" style="margin-top:8px;"></div>
+              <div class="pc-name" id="pcNombre">Cargando...</div>
+              <div class="pc-username" id="pcUsuarioSub"></div>
+              <span class="pc-badge" id="pcBadge"></span>
+              <div class="pc-since">Miembro desde <span id="pcDesde">—</span></div>
+            </div>
+          </div>
+
+          <div class="pc-card">
+            <div class="pc-stats">
+              <div class="pc-stat">
+                <div class="pc-stat-num" id="statPedidos">—</div>
+                <div class="pc-stat-label">Pedidos</div>
+              </div>
+              <div class="pc-stat">
+                <div class="pc-stat-num" id="statGastado">—</div>
+                <div class="pc-stat-label">Total gastado</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── PANEL DERECHO ── -->
+        <div>
+          <!-- Tabs -->
+          <div class="pc-tabs">
+            <button class="pc-tab activo" onclick="mostrarPanel('historial',this)">🛒 Mis Compras</button>
+            <button class="pc-tab" onclick="mostrarPanel('domicilios',this)">🛵 Mis Domicilios</button>
+            <button class="pc-tab" onclick="mostrarPanel('datos',this)">✏️ Mis Datos</button>
+            <button class="pc-tab" onclick="mostrarPanel('password',this)">🔑 Contraseña</button>
+          </div>
+
+          <!-- PANEL: HISTORIAL -->
+          <div class="pc-card pc-panel activo" id="panelHistorial">
+            <p class="pc-section-title">🛒 Historial de Compras</p>
+            <div id="historialContenido">
+              <div class="hist-spinner"><div class="spinner-ring"></div></div>
+            </div>
+          </div>
+
+          <!-- PANEL: MIS DOMICILIOS -->
+          <div class="pc-card pc-panel" id="panelDomicilios">
+            <p class="pc-section-title">🛵 Mis Pedidos a Domicilio</p>
+            <p style="font-size:0.8rem;color:#666;margin-top:-10px;margin-bottom:16px;">
+              Puedes modificar o cancelar un pedido solo mientras siga en <strong>🍳 Preparación</strong>.
+              Una vez asignado a un repartidor, ya no se puede cambiar desde aquí.
+            </p>
+            <div id="domiciliosContenido">
+              <div class="hist-spinner"><div class="spinner-ring"></div></div>
+            </div>
+          </div>
+
+          <!-- PANEL: DATOS -->
+          <div class="pc-card pc-panel" id="panelDatos">
+            <p class="pc-section-title">✏️ Editar Información</p>
+            <form class="pc-form" id="formDatos">
+              <div>
+                <label>👤 Usuario</label>
+                <input type="text" id="inpUsuario" readonly />
+              </div>
+              <div>
+                <label>📛 Nombre completo</label>
+                <input type="text" id="inpNombre" placeholder="Tu nombre completo" minlength="3" maxlength="150" pattern="[A-Za-zÀ-ÖØ-öø-ÿ\s'.-]+" title="Solo letras, espacios y caracteres especiales básicos" />
+              </div>
+              <div>
+                <label>📧 Correo electrónico</label>
+                <input type="email" id="inpCorreo" placeholder="correo@ejemplo.com" maxlength="150" />
+              </div>
+              <div>
+                <label>📞 Teléfono</label>
+                <input type="tel" id="inpTelefono" placeholder="Número de contacto" pattern="[0-9]{7,10}" title="Debe contener entre 7 y 10 dígitos" />
+              </div>
+              <div>
+                <label>📍 Dirección</label>
+                <input type="text" id="inpDireccion" placeholder="Tu dirección" minlength="5" maxlength="255" />
+              </div>
+              <div id="msgDatos"></div>
+              <button type="submit" class="btn-save">💾 Guardar Cambios</button>
+            </form>
+          </div>
+
+          <!-- PANEL: CONTRASEÑA -->
+          <div class="pc-card pc-panel" id="panelPassword">
+            <p class="pc-section-title">🔑 Cambiar Contraseña</p>
+            <form class="pc-form" id="formPassword">
+              <div>
+                <label>🔒 Contraseña actual</label>
+                <input type="password" id="inpPassActual" placeholder="Contraseña actual" minlength="6" maxlength="255" required />
+              </div>
+              <div>
+                <label>🔒 Nueva contraseña</label>
+                <input type="password" id="inpPassNueva" placeholder="Mínimo 6 caracteres" minlength="6" maxlength="255" required />
+              </div>
+              <div>
+                <label>🔒 Confirmar nueva contraseña</label>
+                <input type="password" id="inpPassConfirmar" placeholder="Repite la nueva contraseña" minlength="6" maxlength="255" required />
+              </div>
+              <div id="msgPassword"></div>
+              <button type="submit" class="btn-save">🔐 Cambiar Contraseña</button>
+            </form>
+          </div>
+
+        </div><!-- /panel derecho -->
+      </div><!-- /pc-layout -->
+    </div>
+  </main>
+
+  <!-- MODAL: EDITAR PEDIDO DE DOMICILIO -->
+  <div class="dom-modal" id="mEditarPedido" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;align-items:center;justify-content:center;">
+    <div style="background:var(--card,#1a1a1a);border-radius:12px;padding:22px;max-width:420px;width:92%;border:1px solid rgba(255,255,255,0.1);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <strong style="color:var(--accent-gold);">✏️ Modificar Pedido <span id="epId"></span></strong>
+        <button onclick="cerrarModalEditar()" style="background:none;border:none;color:#aaa;font-size:1.4rem;cursor:pointer;">×</button>
+      </div>
+      <form class="pc-form" id="formEditarPedido">
+        <div>
+          <label>📞 Teléfono</label>
+          <input type="tel" id="epTel" pattern="[0-9]{7,10}" title="Entre 7 y 10 dígitos" />
+        </div>
+        <div>
+          <label>📍 Dirección</label>
+          <input type="text" id="epDir" minlength="5" maxlength="255" required />
+        </div>
+        <div>
+          <label>🗺️ Referencia</label>
+          <input type="text" id="epRef" maxlength="255" />
+        </div>
+        <div>
+          <label>💬 Observaciones</label>
+          <input type="text" id="epObs" maxlength="500" />
+        </div>
+        <div id="msgEditarPedido"></div>
+        <button type="submit" class="btn-save">💾 Guardar Cambios</button>
+      </form>
+    </div>
+  </div>
+
+  <footer id="pieSitio"></footer>
+
+  <script>
+    const API = "php/usuarios_api.php";
+    const API_DOM = "php/domicilios_api.php";
+    let _usuario = "";
+    let _idUsr   = 0;
+    // ── INIT ──────────────────────────────────────
+    document.addEventListener("DOMContentLoaded", async function () {
+      // Sesión confirmada por el servidor (js/app.js). Si no hay sesión, app.js lleva al login.
+      const sesion = await window.SESION_LISTA;
+      if (!sesion) return;
+      _usuario = sesion.usuario;
+      _idUsr   = sesion.id;
+
+      cargarPerfil();
+      cargarHistorial();
+      cargarDomicilios();
+
+      document.getElementById("formDatos").addEventListener("submit", guardarDatos);
+      document.getElementById("formPassword").addEventListener("submit", cambiarPassword);
+      document.getElementById("formEditarPedido").addEventListener("submit", guardarEdicionPedido);
+      document.getElementById("inpFoto").addEventListener("change", subirFoto);
+    });
+
+    // ── TABS ──────────────────────────────────────
+    function mostrarPanel(id, btn) {
+      document.querySelectorAll(".pc-panel").forEach(p => p.classList.remove("activo"));
+      document.querySelectorAll(".pc-tab").forEach(b => b.classList.remove("activo"));
+      document.getElementById("panel" + id.charAt(0).toUpperCase() + id.slice(1)).classList.add("activo");
+      btn.classList.add("activo");
+    }
+
+    // ── CARGAR PERFIL ─────────────────────────────
+    async function cargarPerfil() {
+      try {
+        const res    = await fetch(`${API}?action=perfil&usuario=${encodeURIComponent(_usuario)}`);
+        const result = await res.json();
+        if (!result.success) return;
+        const p = result.perfil;
+
+        // Sidebar
+        const display = p.nombre || p.usuario;
+        const inicial = display.charAt(0).toUpperCase();
+        const avatarEl = document.getElementById("pcAvatar");
+        avatarEl.innerHTML = p.foto_perfil
+          ? `<img src="${p.foto_perfil}?t=${Date.now()}" alt="Foto de perfil">`
+          : inicial;
+        document.getElementById("pcNombre").textContent   = display;
+        document.getElementById("pcUsuarioSub").textContent = "@" + p.usuario;
+        document.getElementById("pcDesde").textContent    = p.fecha_registro ? p.fecha_registro.split(" ")[0] : "—";
+
+        const badgeMap = {
+          admin:    ["🔐 Admin",    "badge-admin"],
+          empleado: ["👷 Empleado", "badge-empleado"],
+          usuario:  ["👤 Cliente",  "badge-usuario"],
+        };
+        const [blabel, bcls] = badgeMap[p.tipo] || ["👤 Cliente","badge-usuario"];
+        const badge = document.getElementById("pcBadge");
+        badge.textContent = blabel;
+        badge.className   = "pc-badge " + bcls;
+
+        // Formulario datos
+        document.getElementById("inpUsuario").value   = p.usuario;
+        document.getElementById("inpNombre").value    = p.nombre    || "";
+        document.getElementById("inpCorreo").value    = p.correo    || "";
+        document.getElementById("inpTelefono").value  = p.telefono  || "";
+        document.getElementById("inpDireccion").value = p.direccion || "";
+      } catch (_) {}
+    }
+
+    // ── CARGAR HISTORIAL ──────────────────────────
+    async function cargarHistorial() {
+      const cont = document.getElementById("historialContenido");
+      try {
+        const res    = await fetch(`${API}?action=historial_compras&usuario=${encodeURIComponent(_usuario)}`);
+        const result = await res.json();
+
+        if (!result.success) {
+          cont.innerHTML = `<div class="historial-empty"><span>😕</span>No se pudo cargar el historial.</div>`;
+          return;
+        }
+
+        // Actualizar stats sidebar
+        document.getElementById("statPedidos").textContent = result.total_pedidos;
+        document.getElementById("statGastado").textContent =
+          result.total_gastado > 0
+            ? "$" + result.total_gastado.toLocaleString("es-CO")
+            : "$0";
+
+        if (result.compras.length === 0) {
+          cont.innerHTML = `<div class="historial-empty"><span>🛒</span>Aún no tienes compras registradas.<br><a href="indexcliente.html" style="color:var(--accent-gold);">¡Haz tu primer pedido!</a></div>`;
+          return;
+        }
+
+        cont.innerHTML = result.compras.map(c => {
+          const metodoTag = c.metodo_pago === "transferencia" ? "tag-transfer"
+                          : c.metodo_pago === "efectivo"       ? "tag-efectivo"
+                          : "";
+          const tipoTag   = c.tipo_venta  === "online"         ? "tag-online"
+                          : c.tipo_venta  === "local"           ? "tag-local"
+                          : "";
+          return `
+            <div class="pedido-card">
+              <div class="pedido-head">
+                <span class="pedido-producto">${esc(c.producto)}</span>
+                <span class="pedido-total">$${parseFloat(c.total).toLocaleString("es-CO")}</span>
+              </div>
+              <div class="pedido-meta">
+                <span>🔢 ${c.cantidad} unid.</span>
+                <span>💵 $${parseFloat(c.precio_unitario).toLocaleString("es-CO")} c/u</span>
+                ${c.tipo_venta  ? `<span class="${tipoTag}">📦 ${c.tipo_venta}</span>`  : ""}
+                ${c.metodo_pago ? `<span class="${metodoTag}">💳 ${c.metodo_pago}</span>` : ""}
+                <span>🗓️ ${c.fecha_formato}</span>
+              </div>
+              ${c.observaciones ? `<p style="font-size:.78rem;color:#555;margin-top:8px;">${esc(c.observaciones)}</p>` : ""}
+            </div>`;
+        }).join("");
+      } catch (_) {
+        cont.innerHTML = `<div class="historial-empty"><span>⚠️</span>Error de conexión al cargar el historial.</div>`;
+      }
+    }
+
+    // ── GUARDAR DATOS ─────────────────────────────
+    async function guardarDatos(e) {
+      e.preventDefault();
+      const datos = {
+        usuario:   _usuario,
+        nombre:    document.getElementById("inpNombre").value.trim(),
+        correo:    document.getElementById("inpCorreo").value.trim(),
+        telefono:  document.getElementById("inpTelefono").value.trim(),
+        direccion: document.getElementById("inpDireccion").value.trim(),
+      };
+      try {
+        const res    = await fetch(`${API}?action=actualizar`, {
+          method: "POST", headers: {"Content-Type":"application/json"},
+          body: JSON.stringify(datos),
+        });
+        const result = await res.json();
+        if (result.success) {
+          mostrarMsg("msgDatos", "success", "✅ Datos actualizados correctamente");
+          localStorage.setItem("usuarioNombre", datos.nombre || _usuario);
+          // Refrescar sidebar (nombre). No tocamos el avatar si ya tiene una foto puesta.
+          const display = datos.nombre || _usuario;
+          document.getElementById("pcNombre").textContent  = display;
+          const avatarEl = document.getElementById("pcAvatar");
+          if (!avatarEl.querySelector("img")) {
+            avatarEl.textContent = display.charAt(0).toUpperCase();
+          }
+        } else {
+          mostrarMsg("msgDatos", "error", "❌ " + result.error);
+        }
+      } catch (_) {
+        mostrarMsg("msgDatos", "error", "❌ Error de conexión");
+      }
+    }
+
+    // ── CAMBIAR CONTRASEÑA ────────────────────────
+    async function cambiarPassword(e) {
+      e.preventDefault();
+      const actual    = document.getElementById("inpPassActual").value;
+      const nueva     = document.getElementById("inpPassNueva").value;
+      const confirmar = document.getElementById("inpPassConfirmar").value;
+
+      if (nueva !== confirmar) { mostrarMsg("msgPassword","error","❌ Las contraseñas no coinciden"); return; }
+      if (nueva.length < 6)    { mostrarMsg("msgPassword","error","❌ Mínimo 6 caracteres"); return; }
+
+      try {
+        const res    = await fetch(`${API}?action=cambiar_password`, {
+          method: "POST", headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({ usuario: _usuario, actual, nueva, confirmar }),
+        });
+        const result = await res.json();
+        if (result.success) {
+          mostrarMsg("msgPassword","success","✅ Contraseña cambiada correctamente");
+          document.getElementById("formPassword").reset();
+        } else {
+          mostrarMsg("msgPassword","error","❌ " + result.error);
+        }
+      } catch (_) {
+        mostrarMsg("msgPassword","error","❌ Error de conexión");
+      }
+    }
+
+    // ── SUBIR FOTO DE PERFIL ───────────────────────
+    async function subirFoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      if (file.size > 3 * 1024 * 1024) {
+        mostrarMsg("msgFoto","error","❌ La foto no puede pesar más de 3 MB");
+        e.target.value = "";
+        return;
+      }
+      const tiposValidos = ["image/jpeg","image/png","image/webp","image/gif"];
+      if (!tiposValidos.includes(file.type)) {
+        mostrarMsg("msgFoto","error","❌ Formato no permitido. Usa JPG, PNG, WEBP o GIF");
+        e.target.value = "";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("usuario", _usuario);
+      formData.append("foto", file);
+
+      try {
+        const res    = await fetch(`${API}?action=subir_foto`, { method: "POST", body: formData });
+        const result = await res.json();
+        if (result.success) {
+          document.getElementById("pcAvatar").innerHTML =
+            `<img src="${result.foto_perfil}?t=${Date.now()}" alt="Foto de perfil">`;
+          mostrarMsg("msgFoto","success","✅ Foto actualizada");
+        } else {
+          mostrarMsg("msgFoto","error","❌ " + result.error);
+        }
+      } catch (_) {
+        mostrarMsg("msgFoto","error","❌ Error de conexión al subir la foto");
+      }
+      e.target.value = "";
+    }
+
+    // ── MIS DOMICILIOS ──────────────────────────────
+    let _pedidosCliente = [];
+
+    async function cargarDomicilios() {
+      const cont = document.getElementById("domiciliosContenido");
+      try {
+        const url = _idUsr
+          ? `${API_DOM}?action=historial&id_usuario=${_idUsr}`
+          : `${API_DOM}?action=historial&cliente=${encodeURIComponent(_usuario)}`;
+        const res  = await fetch(url);
+        const data = await res.json();
+        _pedidosCliente = data.pedidos || [];
+
+        if (_pedidosCliente.length === 0) {
+          cont.innerHTML = `<div class="historial-empty"><span>🛵</span>Aún no tienes pedidos a domicilio.<br><a href="indexcliente.html" style="color:var(--accent-gold);">¡Haz tu primer pedido!</a></div>`;
+          return;
+        }
+
+        const lEst = e => ({preparacion:"🍳 Preparación",camino:"🛵 En camino",entregado:"✅ Entregado",cancelado:"❌ Cancelado"}[e] || e);
+
+        cont.innerHTML = _pedidosCliente.map(p => `
+          <div class="pedido-card">
+            <div class="pedido-head">
+              <span class="pedido-producto">Pedido #${p.id}</span>
+              <span class="pedido-total">$${parseFloat(p.total||0).toLocaleString("es-CO")}</span>
+            </div>
+            <div class="pedido-meta">
+              <span class="eb e-${p.estado}">${lEst(p.estado)}</span>
+              <span>${p.tipo_entrega === "recoger" ? "🏪 Recoger en el local" : "🛵 A domicilio"}</span>
+              ${p.tipo_entrega !== "recoger" ? `<span>📍 ${esc(p.direccion||"")}</span>` : ""}
+              ${p.repartidor ? `<span>🏍️ ${esc(p.repartidor)}</span>` : ""}
+              ${p.tiempo_entrega_min!=null ? `<span>⏱️ ${p.tiempo_entrega_min} min</span>` : ""}
+              <span>🗓️ ${esc(p.fecha_fmt||"")}</span>
+            </div>
+            ${p.detalle ? `<p style="font-size:.78rem;color:#555;margin-top:8px;">${esc(p.detalle)}</p>` : ""}
+            ${p.estado === "preparacion" ? `
+              <div class="dom-pedido-acciones">
+                <button class="btn-mini" onclick="abrirModalEditar(${p.id})">✏️ Modificar</button>
+                <button class="btn-mini btn-mini-danger" onclick="cancelarPedidoCliente(${p.id})">❌ Cancelar</button>
+              </div>` : ""}
+            ${p.estado === "camino" ? `
+              <div class="dom-pedido-acciones">
+                <button class="btn-mini btn-mini-success" onclick="confirmarEntregaCliente(${p.id})">✅ Ya me lo entregaron</button>
+              </div>` : ""}
+          </div>`).join("");
+      } catch (_) {
+        cont.innerHTML = `<div class="historial-empty"><span>⚠️</span>Error de conexión al cargar tus domicilios.</div>`;
+      }
+    }
+
+    function abrirModalEditar(id) {
+      const p = _pedidosCliente.find(x => x.id == id);
+      if (!p) return;
+      document.getElementById("epId").textContent  = "#" + id;
+      document.getElementById("epTel").value = p.telefono || "";
+      document.getElementById("epDir").value = p.direccion || "";
+      document.getElementById("epRef").value = p.referencia || "";
+      document.getElementById("epObs").value = p.observaciones || "";
+      document.getElementById("msgEditarPedido").innerHTML = "";
+      document.getElementById("formEditarPedido").dataset.id = id;
+      document.getElementById("mEditarPedido").style.display = "flex";
+    }
+
+    function cerrarModalEditar() {
+      document.getElementById("mEditarPedido").style.display = "none";
+    }
+
+    async function guardarEdicionPedido(e) {
+      e.preventDefault();
+      const id = parseInt(document.getElementById("formEditarPedido").dataset.id);
+      const payload = {
+        id, id_usuario: _idUsr,
+        telefono:      document.getElementById("epTel").value.trim(),
+        direccion:     document.getElementById("epDir").value.trim(),
+        referencia:    document.getElementById("epRef").value.trim(),
+        observaciones: document.getElementById("epObs").value.trim(),
+      };
+      try {
+        const res    = await fetch(`${API_DOM}?action=editar_cliente`, {
+          method: "PUT", headers: {"Content-Type":"application/json"},
+          body: JSON.stringify(payload),
+        });
+        const result = await res.json();
+        if (result.success) {
+          cerrarModalEditar();
+          cargarDomicilios();
+        } else {
+          mostrarMsg("msgEditarPedido","error","❌ " + result.error);
+        }
+      } catch (_) {
+        mostrarMsg("msgEditarPedido","error","❌ Error de conexión");
+      }
+    }
+
+    async function confirmarEntregaCliente(id) {
+      if (!confirm(`¿Confirmas que ya recibiste el pedido #${id}? Esto lo registrará como compra realizada.`)) return;
+      try {
+        const res    = await fetch(`${API_DOM}?action=confirmar_entrega`, {
+          method: "PUT", headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({ id, id_usuario: _idUsr }),
+        });
+        const result = await res.json();
+        if (result.success) {
+          cargarDomicilios();
+        } else {
+          alert("❌ " + result.error);
+        }
+      } catch (_) {
+        alert("❌ Error de conexión");
+      }
+    }
+
+    async function cancelarPedidoCliente(id) {
+      if (!confirm(`¿Cancelar el pedido #${id}? Esta acción no se puede deshacer.`)) return;
+      try {
+        const res    = await fetch(`${API_DOM}?action=cancelar_cliente`, {
+          method: "PUT", headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({ id, id_usuario: _idUsr }),
+        });
+        const result = await res.json();
+        if (result.success) {
+          cargarDomicilios();
+        } else {
+          alert("❌ " + result.error);
+        }
+      } catch (_) {
+        alert("❌ Error de conexión");
+      }
+    }
+
+    // ── HELPERS ───────────────────────────────────
+    function mostrarMsg(id, tipo, texto) {
+      const el = document.getElementById(id);
+      el.innerHTML = `<div class="msg ${tipo}">${texto}</div>`;
+      setTimeout(() => { el.innerHTML = ""; }, 4000);
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+
+  </script>
+  <script src="js/validaciones.js?v=20261024"></script>
+</body>
+</html>

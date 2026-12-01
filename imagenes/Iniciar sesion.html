@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Inicio de sesión - El chamo garfield</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .auth-container {
+      background: var(--card, #1a1a1a);
+      border-radius: 12px;
+      padding: 40px;
+      width: 100%;
+      max-width: 420px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .auth-logo {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .auth-logo h1 { font-family: var(--font-title); font-weight: 400; letter-spacing: .5px; font-size: 1.8rem; color: #fff; }
+    .auth-logo strong { color: var(--accent); }
+    .type-selector {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      background: rgba(255,255,255,0.05);
+      padding: 4px;
+      border-radius: 8px;
+    }
+    .type-btn {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: #aaa;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+    .type-btn.active {
+      background: linear-gradient(180deg, var(--accent-gold), var(--accent));
+      color: #1a1006;
+      box-shadow: 0 3px 10px rgba(255,122,0,0.3);
+    }
+    .auth-form { display: flex; flex-direction: column; gap: 14px; }
+    .auth-form input {
+      padding: 12px 14px;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 8px;
+      background: rgba(255,255,255,0.05);
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border 0.2s;
+    }
+    .auth-form input:focus { border-color: var(--accent); }
+    .auth-form input::placeholder { color: #666; }
+    .code-section {
+      background: rgba(255,122,0,0.1);
+      border: 1px solid rgba(255,122,0,0.3);
+      border-radius: 8px;
+      padding: 12px;
+      display: none;
+    }
+    .code-section label { font-size: 0.8rem; color: var(--accent-gold); margin-bottom: 6px; display: block; }
+    .btn-auth {
+      padding: 13px;
+      background: linear-gradient(180deg, var(--accent-gold), var(--accent));
+      color: #1a1006;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: .2px;
+      cursor: pointer;
+      margin-top: 4px;
+      box-shadow: 0 4px 12px rgba(255,122,0,0.25);
+      transition: all 0.2s;
+    }
+    .btn-auth:hover { background: linear-gradient(180deg, #ffd97a, #ff8c1a); box-shadow: 0 6px 16px rgba(255,122,0,0.4); transform: translateY(-1px); }
+    .auth-link {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 0.9rem;
+      color: #888;
+    }
+    .auth-link a { color: var(--accent-gold); cursor: pointer; font-weight: 600; text-decoration: none; }
+    .auth-tabs {
+      display: flex;
+      border-bottom: 2px solid rgba(255,255,255,0.1);
+      margin-bottom: 24px;
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      color: #888;
+      font-weight: 600;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.2s;
+    }
+    .auth-tab.active { color: var(--accent-gold); border-bottom-color: var(--accent); }
+    .oculto { display: none !important; }
+    .error-msg { color: #ef4444; font-size: 0.85rem; text-align: center; }
+    .success-msg { color: #22c55e; font-size: 0.85rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-container">
+
+      <div class="auth-logo">
+        <h1>El chamo <strong>garfield</strong></h1>
+        <p style="color:#888; font-size:0.9rem; margin-top:6px;">Bienvenido de nuevo</p>
+      </div>
+
+      <!-- TABS -->
+      <div class="auth-tabs">
+        <div class="auth-tab active" onclick="mostrarLogin()">Iniciar Sesión</div>
+        <div class="auth-tab" onclick="mostrarRegistro()">Crear Cuenta</div>
+      </div>
+
+      <!-- TIPO DE USUARIO -->
+      <div class="type-selector">
+        <button class="type-btn active" data-type="usuario">👤 Usuario</button>
+        <button class="type-btn" data-type="empleado">👷 Empleado</button>
+        <button class="type-btn" data-type="admin">🔐 Admin</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="loginDiv">
+        <form class="auth-form" id="loginForm">
+          <input type="text" id="loginUsuario" placeholder="Usuario" required />
+          <input type="password" id="loginPassword" placeholder="Contraseña" required />
+          <div class="code-section" id="loginCodeSection">
+            <label>🔑 Código de acceso</label>
+            <input type="password" id="loginCodigo" placeholder="Código de administrador" />
+          </div>
+          <div id="loginMsg"></div>
+          <button type="submit" class="btn-auth">Entrar →</button>
+        </form>
+      </div>
+
+      <!-- REGISTRO -->
+      <div id="registroDiv" class="oculto">
+        <form class="auth-form" id="registroForm">
+          <input type="text" id="regUsuario" placeholder="Nombre de usuario" required />
+          <input type="password" id="regPassword" placeholder="Contraseña (mín. 6 caracteres)" required />
+          <input type="password" id="regConfirmar" placeholder="Confirmar contraseña" required />
+          <div class="code-section" id="regCodeSection">
+            <label>🔑 Código de acceso especial</label>
+            <input type="password" id="regCodigo" placeholder="Código de admin/empleado" />
+          </div>
+          <div id="registroMsg"></div>
+          <button type="submit" class="btn-auth">Crear Cuenta</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const API = "php/usuarios_api.php";
+    let tipoActual = "usuario";
+
+    // ── Tabs ──
+    function mostrarLogin() {
+      document.getElementById("loginDiv").classList.remove("oculto");
+      document.getElementById("registroDiv").classList.add("oculto");
+      document.querySelectorAll(".auth-tab")[0].classList.add("active");
+      document.querySelectorAll(".auth-tab")[1].classList.remove("active");
+    }
+
+    function mostrarRegistro() {
+      document.getElementById("loginDiv").classList.add("oculto");
+      document.getElementById("registroDiv").classList.remove("oculto");
+      document.querySelectorAll(".auth-tab")[0].classList.remove("active");
+      document.querySelectorAll(".auth-tab")[1].classList.add("active");
+    }
+
+    // ── Tipo de usuario ──
+    document.querySelectorAll(".type-btn").forEach(btn => {
+      btn.addEventListener("click", function() {
+        document.querySelectorAll(".type-btn").forEach(b => b.classList.remove("active"));
+        this.classList.add("active");
+        tipoActual = this.dataset.type;
+
+        const mostrarCodigo = tipoActual === "admin" || tipoActual === "empleado";
+        document.getElementById("loginCodeSection").style.display  = mostrarCodigo ? "block" : "none";
+        document.getElementById("regCodeSection").style.display    = mostrarCodigo ? "block" : "none";
+      });
+    });
+
+    // ── Login ──
+    document.getElementById("loginForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const msg = document.getElementById("loginMsg");
+      msg.innerHTML = "";
+
+      const datos = {
+        usuario:  document.getElementById("loginUsuario").value.trim(),
+        password: document.getElementById("loginPassword").value,
+        tipo:     tipoActual,
+        codigo:   document.getElementById("loginCodigo").value
+      };
+
+      try {
+        const res    = await fetch(`${API}?action=login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(datos)
+        });
+        const result = await res.json();
+
+        if(result.success) {
+          localStorage.setItem("usuarioActual", result.usuario);
+          localStorage.setItem("userType",      result.tipo);
+          localStorage.setItem("usuarioId",     result.id);
+          localStorage.setItem("usuarioNombre", result.nombre || result.usuario);
+
+          if(result.tipo === "admin" || result.tipo === "empleado") {
+            window.location.href = "ventas.html";
+          } else {
+            window.location.href = "indexcliente.html";
+          }
+        } else {
+          msg.innerHTML = `<p class="error-msg">❌ ${result.error}</p>`;
+        }
+      } catch(err) {
+        msg.innerHTML = `<p class="error-msg">❌ Error de conexión</p>`;
+      }
+    });
+
+    // ── Registro ──
+    document.getElementById("registroForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const msg = document.getElementById("registroMsg");
+      msg.innerHTML = "";
+
+      const datos = {
+        usuario:  document.getElementById("regUsuario").value.trim(),
+        password: document.getElementById("regPassword").value,
+        confirmar:document.getElementById("regConfirmar").value,
+        tipo:     tipoActual,
+        codigo:   document.getElementById("regCodigo").value
+      };
+
+      try {
+        const res    = await fetch(`${API}?action=registro`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(datos)
+        });
+        const result = await res.json();
+
+        if(result.success) {
+          msg.innerHTML = `<p class="success-msg">✅ Registro exitoso. Ahora inicia sesión.</p>`;
+          this.reset();
+          setTimeout(mostrarLogin, 1500);
+        } else {
+          msg.innerHTML = `<p class="error-msg">❌ ${result.error}</p>`;
+        }
+      } catch(err) {
+        msg.innerHTML = `<p class="error-msg">❌ Error de conexión</p>`;
+      }
+    });
+  </script>
+</body>
+</html>

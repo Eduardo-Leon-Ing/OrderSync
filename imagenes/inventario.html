@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Inventario - El chamo garfield</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo">
+      <img src="imagenes/Portada el chamo garfield.jpeg" alt="El chamo Garfield">
+      <span class="logo-text">El chamo <strong>garfield</strong></span>
+    </div>
+  </header>
+  <nav class="nav-admin">
+    <a href="indexcliente.html">Inicio</a>
+    <a href="domicilios.html">Domicilios</a>
+    <a href="inventario.html" class="active">Inventario</a>
+    <a href="ventas.html">Ventas</a>
+    <a href="recetas.html">Recetas</a>
+    <a href="cartera.html">Cartera</a>
+    <a href="perfil.html">Perfil</a>
+    <a href="#" onclick="cerrarSesion()">Cerrar Sesión</a>
+  </nav>
+
+  <main class="section">
+    <div class="admin-container">
+      <h1 class="admin-title">Gestión de Inventario</h1>
+
+      <div class="admin-layout">
+
+        <!-- IZQUIERDA: FORMULARIO -->
+        <div class="admin-form">
+          <h2 id="formTitulo">Agregar Ingrediente</h2>
+          <form id="inventarioForm">
+            <input type="hidden" id="editIndex" value="-1">
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="categoria">📁 Categoría</label>
+                <select id="categoria" required>
+                  <option value="">Seleccionar categoría</option>
+                  <option value="carnes">🍖 Carnes</option>
+                  <option value="embutidos">🌭 Embutidos</option>
+                  <option value="lacteos">🥛 Lácteos</option>
+                  <option value="vegetales">🥬 Vegetales</option>
+                  <option value="panaderia">🥖 Panadería</option>
+                  <option value="salsas">🧂 Salsas y Condimentos</option>
+                  <option value="bebidas">🥤 Bebidas</option>
+                  <option value="otros">📦 Otros</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="ingrediente">📝 Nombre del Ingrediente</label>
+                <input type="text" id="ingrediente" placeholder="Ej: Carne molida, Pan, Queso..." required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="cantidad">⚖️ Cantidad</label>
+                <input type="number" id="cantidad" placeholder="0.00" min="0" step="0.01" required>
+              </div>
+              <div class="form-group">
+                <label for="unidadMedida">📏 Unidad de Medida</label>
+                <select id="unidadMedida" required>
+                  <option value="">Seleccionar unidad</option>
+                  <option value="kg">Kilogramos (kg)</option>
+                  <option value="g">Gramos (g)</option>
+                  <option value="l">Litros (l)</option>
+                  <option value="ml">Mililitros (ml)</option>
+                  <option value="unidades">Unidades</option>
+                  <option value="paquetes">Paquetes</option>
+                  <option value="latas">Latas</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row" id="filaRecetaInv">
+              <div class="form-group">
+                <label for="stockMinimo">🍽️ Cantidad en Receta</label>
+                <input type="number" id="stockMinimo" placeholder="0.00" min="0" step="0.01" required
+                       title="Cantidad de este ingrediente que se usa en una receta">
+              </div>
+              <div class="form-group">
+                <label for="unidadReceta">📏 Unidad de Medida Receta</label>
+                <select id="unidadReceta" required>
+                  <option value="">Seleccionar unidad</option>
+                  <option value="unidad">Unidad</option>
+                  <option value="kg">Kilo (kg)</option>
+                  <option value="medio_kg">Medio kilo</option>
+                  <option value="libra">Libra</option>
+                  <option value="g">Gramos (g)</option>
+                  <option value="l">Litro (l)</option>
+                  <option value="medio_l">Medio litro</option>
+                  <option value="ml">Mililitros (ml)</option>
+                  <option value="paquete">Paquete</option>
+                  <option value="lata">Lata</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="precio">💰 Precio ($)</label>
+                <input type="number" id="precio" placeholder="0.00" min="0" step="0.01" required>
+              </div>
+              <div class="form-group">
+                <label for="proveedor">🏢 Proveedor</label>
+                <input type="text" id="proveedor" placeholder="Nombre del proveedor">
+              </div>
+              <div class="form-group">
+                <label for="fechaCaducidad">📅 Fecha de Caducidad</label>
+                <input type="date" id="fechaCaducidad">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="observacionesInv">💬 Observaciones</label>
+              <textarea id="observacionesInv" placeholder="Notas adicionales sobre el ingrediente..." rows="3"></textarea>
+            </div>
+
+            <div class="form-buttons">
+              <button type="submit" class="btn-principal" id="submitButton">➕ Agregar al Inventario</button>
+              <button type="button" class="btn-cancelar" id="cancelEditButton" style="display:none;">❌ Cancelar Edición</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- DERECHA: LISTA -->
+        <div class="admin-list">
+          <h2>Inventario Actual</h2>
+          <div id="listaInventario">
+            <div class="lista-vacia">No hay ingredientes en el inventario</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      © <span id="year"></span> El chamo garfield — Todos los derechos reservados
+    </div>
+  </footer>
+
+  <script src="js/inventario.js"></script>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    function cerrarSesion() {
+      localStorage.removeItem('usuarioActual');
+      window.location.href = 'Iniciar sesion.html';
+    }
+  </script>
+</body>
+</html>

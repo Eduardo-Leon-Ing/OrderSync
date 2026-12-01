@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Recetas - El chamo garfield</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo">
+      <img src="imagenes/Portada el chamo garfield.jpeg" alt="El chamo Garfield">
+      <span class="logo-text">El chamo <strong>garfield</strong></span>
+    </div>
+  </header>
+  <nav class="nav-admin">
+    <a href="indexcliente.html">Inicio</a>
+    <a href="domicilios.html">Domicilios</a>
+    <a href="inventario.html">Inventario</a>
+    <a href="ventas.html">Ventas</a>
+    <a href="recetas.html" class="active">Recetas</a>
+    <a href="cartera.html">Cartera</a>
+    <a href="perfil.html">Perfil</a>
+    <a href="#" onclick="cerrarSesion()">Cerrar Sesión</a>
+  </nav>
+
+  <main class="section">
+    <div class="admin-container">
+      <h1 class="admin-title">Gestión de Recetas</h1>
+      <p style="text-align:center; color:var(--muted); margin-top:-15px; margin-bottom:25px;">
+        Asocia ingredientes del inventario a cada producto. Al registrar una venta, el stock se descuenta automáticamente.
+      </p>
+
+      <div class="admin-layout">
+
+        <!-- IZQUIERDA: FORMULARIO -->
+        <div class="admin-form">
+          <h2>Agregar Ingredientes a Receta</h2>
+          <form id="recetaForm">
+
+            <div class="form-group">
+              <label for="nombreProducto">🍔 Producto</label>
+              <input type="text" id="nombreProducto" list="listaProductosExistentes"
+                     placeholder="Ej: Hamburguesa, Arepa, Perro..." required autocomplete="off">
+              <datalist id="listaProductosExistentes"></datalist>
+              <small style="color:var(--muted); margin-top:4px; display:block;">
+                Escribe un nombre nuevo o elige uno existente de la lista para agregarle más ingredientes.
+              </small>
+            </div>
+
+            <hr style="border-color:var(--border); margin:18px 0;">
+
+            <!-- Fila para armar un ingrediente y añadirlo a la tabla pendiente -->
+            <div class="form-group">
+              <label for="ingredienteSelect">📦 Ingrediente del Inventario</label>
+              <select id="ingredienteSelect">
+                <option value="">Seleccionar ingrediente...</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="cantidadReceta" id="labelCantidad">⚖️ Cantidad por unidad de producto</label>
+                <input type="number" id="cantidadReceta" placeholder="0.00" min="0.01" step="0.01">
+              </div>
+              <div class="form-group">
+                <label for="unidadMedidaProducto">📏 Unidad de Medida del Producto</label>
+                <select id="unidadMedidaProducto">
+                  <option value="">Seleccionar unidad</option>
+                  <option value="unidad">Unidad</option>
+                  <option value="kg">Kilo (kg)</option>
+                  <option value="medio_kg">Medio kilo</option>
+                  <option value="libra">Libra</option>
+                  <option value="g">Gramos (g)</option>
+                  <option value="l">Litro (l)</option>
+                  <option value="medio_l">Medio litro</option>
+                  <option value="ml">Mililitros (ml)</option>
+                  <option value="paquete">Paquete</option>
+                  <option value="lata">Lata</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-buttons">
+              <button type="button" class="btn-principal" id="btnAgregarPendiente">➕ Añadir ingrediente a la lista</button>
+            </div>
+
+            <!-- Tabla de ingredientes pendientes por guardar -->
+            <div id="pendientesWrap" style="margin-top:18px; display:none;">
+              <h3 style="font-size:1rem; margin-bottom:8px;">Ingredientes por guardar:</h3>
+              <table class="receta-tabla">
+                <thead>
+                  <tr>
+                    <th>Ingrediente</th>
+                    <th>Cantidad</th>
+                    <th>Unidad</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="pendientesBody"></tbody>
+              </table>
+            </div>
+
+            <div class="form-buttons" style="margin-top:14px;">
+              <button type="submit" class="btn-principal" id="btnGuardarReceta">💾 Guardar Receta</button>
+            </div>
+          </form>
+
+          <!-- Aviso informativo -->
+          <div class="receta-aviso">
+            <p>💡 <strong>¿Cómo funciona?</strong></p>
+            <ul>
+              <li>Escribe el producto, añade todos los ingredientes que necesites a la lista y luego pulsa <strong>Guardar Receta</strong> una sola vez.</li>
+              <li>Define cuánto de cada ingrediente usa <strong>1 unidad</strong> del producto, junto con su unidad de medida.</li>
+              <li>Si vendes <strong>3 hamburguesas</strong>, el sistema descuenta <strong>×3</strong> de cada ingrediente.</li>
+              <li>Si el producto no tiene receta definida, la venta se registra pero no se descuenta stock.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- DERECHA: LISTA DE RECETAS -->
+        <div class="admin-list">
+          <h2>Recetas Definidas</h2>
+          <div id="listaRecetas">
+            <div class="lista-vacia">No hay recetas definidas</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      © <span id="year"></span> El chamo garfield — Todos los derechos reservados
+    </div>
+  </footer>
+
+  <script src="js/recetas.js"></script>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    function cerrarSesion() {
+      localStorage.removeItem('usuarioActual');
+      localStorage.removeItem('userType');
+      window.location.href = 'Iniciar sesion.html';
+    }
+  </script>
+</body>
+</html>

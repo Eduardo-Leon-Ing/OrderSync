@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Clubhouse - El chamo garfield</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="logo">
+      <img src="imagenes/Portada el chamo garfield.jpeg" alt="El chamo Garfield">
+      <span class="logo-text">El chamo <strong>garfield</strong></span>
+    </div>
+    <nav class="nav">
+      <ul>
+        <li><a href="indexcliente.html">Inicio</a></li>
+        <li class="has-dropdown">
+          <a href="#">Nuestro Menú ▾</a>
+          <ul class="dropdown">
+            <li><a href="hamburguesas.html">Hamburguesas</a></li>
+            <li><a href="perros.html">Perros</a></li>
+            <li><a href="salchipapas.html">Salchipapas</a></li>
+            <li><a href="arepas.html">Arepas</a></li>
+            <li><a href="clubhouse.html">clubhouse</a></li>
+            <li><a href="Shawarma.html">Shawarma</a></li>
+            <li><a href="bebidas.html">Bebidas</a></li>
+          </ul>
+        </li>
+        <li><a href="marcacliente.html">Nuestra Marca</a></li>
+        <li><a href="indexcliente.html#contacto">Contacto</a></li>
+        
+        <!-- PERFIL DE USUARIO/ADMIN -->
+        <li id="authSection">
+          <a href="Iniciar sesion.html" id="loginLink">Inicia Sesion</a>
+          <div id="userProfile" class="user-profile oculto">
+            <span id="profileName">👤 Usuario</span>
+            <div class="profile-dropdown">
+              <div id="adminPanelLink" class="oculto">
+                <a href="domicilios.html">Panel Admin</a>
+              </div>
+              <a href="#" onclick="cerrarSesion()">Cerrar Sesión</a>
+            </div>
+          </div>
+        </li>
+
+        <!-- ICONO DEL CARRITO -->
+        <li>
+          <div class="carrito-icon" onclick="mostrarCarrito()">
+            🛒
+            <div id="carritoBadge" class="carrito-badge" style="display: none;">0</div>
+          </div>
+        </li>
+      </ul>
+    </nav>
+    <div class="actions">
+      <a class="btn order-btn" href="https://wa.me/573000000000" target="_blank">PEDIR DOMICILIO</a>
+    </div>
+  </header>
+
+  <!-- CONTENIDO -->
+  <main class="section container">
+    <h1 class="section-title">Nuestros Clubhouse</h1>
+    <div class="grid grid-cards" id="gridClubhouse">
+      <div class="card">
+        <img src="imagenes/clubhouse1.jpg" alt="clubhouse Sencillo">
+        <div class="card-title">Sencillo</div>
+        <p>Filete de pollo, huevo, jamon, queso, papas francesas y salsas.</p>
+        <div class="card-precio">$15.000</div>
+        <button class="btn-agregar" onclick="agregarAlCarrito('Clubhouse Sencillo', 15000, 'Clubhouse')">
+          🛒 Agregar al Carrito
+        </button>
+      </div>
+      <div class="card">
+        <img src="imagenes/clubhouse1.jpg" alt="clubhouse Especial">
+        <div class="card-title">Especial</div>
+        <p>Filete de pollo, huevo, jamon, queso, tocineta,lechuga, tomate, ensalada
+            rallada, papas francesas, aguacate, maiz y salsas.</p>
+        <div class="card-precio">$20.000</div>
+        <button class="btn-agregar" onclick="agregarAlCarrito('Clubhouse Especial', 20000, 'Clubhouse')">
+          🛒 Agregar al Carrito
+        </button>
+      </div>
+      <div class="card">
+        <img src="imagenes/clubhouse1.jpg" alt="clubhouse Full">
+        <div class="card-title">Full</div>
+        <p>Filete de pollo, huevo, jamon, queso, tocineta, lechuga, tomate,
+            ensalada rallada, papas francesas, aguacate, maiz, 
+            carne desmechada, pollo desmechado y salsas.</p>
+        <div class="card-precio">$25.000</div>
+        <button class="btn-agregar" onclick="agregarAlCarrito('Clubhouse Full', 25000, 'Clubhouse')">
+          🛒 Agregar al Carrito
+        </button>
+      </div>
+      <div class="card">
+        <img src="imagenes/clubhouse1.jpg" alt="clubhouse Mega">
+        <div class="card-title">Mega</div>
+        <p>Doble filete de pollo, todos los ingredientes y aderezos especiales de la casa.</p>
+        <div class="card-precio">$28.000</div>
+        <button class="btn-agregar" onclick="agregarAlCarrito('Clubhouse Mega', 28000, 'Clubhouse')">
+          🛒 Agregar al Carrito
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      © <span id="year"></span> El chamo garfield — Todos los derechos reservados
+    </div>
+  </footer>
+
+  <!-- MODAL DEL CARRITO -->
+  <div id="carritoModal" class="carrito-modal">
+    <div class="carrito-contenido">
+      <div class="carrito-header">
+        <h2>🛒 Tu Carrito</h2>
+        <button class="cerrar-carrito" onclick="cerrarCarrito()">×</button>
+      </div>
+      
+      <div id="carritoItems" class="carrito-items">
+        <!-- Los items del carrito se cargan aquí -->
+      </div>
+      
+      <div class="carrito-total">
+        <h3>Total: <span id="carritoTotal">$0</span></h3>
+      </div>
+      
+      <div class="carrito-acciones">
+        <button class="btn-vaciar" onclick="vaciarCarrito()">Vaciar Carrito</button>
+        <button class="btn-comprar" onclick="enviarPorWhatsApp()">📱 Comprar por WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // Verificar sesión y mostrar perfil si está logueado
+    document.addEventListener('DOMContentLoaded', function() {
+      const usuarioActual = localStorage.getItem('usuarioActual');
+      const userType = localStorage.getItem('userType');
+      const loginLink = document.getElementById('loginLink');
+      const userProfile = document.getElementById('userProfile');
+      const profileName = document.getElementById('profileName');
+      const adminPanelLink = document.getElementById('adminPanelLink');
+      
+      if (usuarioActual) {
+        // Ocultar "Iniciar Sesión" y mostrar perfil
+        loginLink.classList.add('oculto');
+        userProfile.classList.remove('oculto');
+        
+        // Actualizar el nombre y tipo de usuario
+        const userIcon = userType === 'admin' ? '👑' : '👤';
+        profileName.textContent = `${userIcon} ${usuarioActual}`;
+        
+        // Mostrar panel admin solo si es administrador
+        if (userType === 'admin') {
+          adminPanelLink.classList.remove('oculto');
+        }
+      }
+
+      // Cargar tarjetas dinámicas desde la BD
+      cargarTarjetasCategoria('clubhouse', 'gridClubhouse', 'imagenes/clubhouse1.jpg');
+    });
+
+    async function cargarTarjetasCategoria(categoria, gridId, imagenPorDefecto) {
+      const grid = document.getElementById(gridId);
+      try {
+        const res  = await fetch(`php/recetas_api.php?action=catalogo&categoria=${categoria}`);
+        const data = await res.json();
+        if (!data || data.length === 0) return; // conserva las tarjetas estáticas
+
+        grid.innerHTML = ''; // reemplaza las estáticas solo si hay datos en la BD
+        data.forEach(p => {
+          const precio = parseFloat(p.precio) || 0;
+          const img    = p.imagen_url || imagenPorDefecto;
+          const desc   = p.descripcion || '';
+          grid.innerHTML += `
+            <div class="card">
+              <img src="${img}" alt="${p.nombre_producto}" onerror="this.src='${imagenPorDefecto}'">
+              <div class="card-title">${p.nombre_producto}</div>
+              ${desc ? `<p>${desc}</p>` : ''}
+              <div class="card-precio">$${precio.toLocaleString()}</div>
+              <button class="btn-agregar"
+                      onclick="agregarAlCarrito('${p.nombre_producto.replace(/'/g,"\\'")}', ${precio}, '${categoria}')">
+                🛒 Agregar al Carrito
+              </button>
+            </div>`;
+        });
+      } catch(e) {
+        console.warn('No se pudieron cargar productos dinámicos, usando tarjetas estáticas.');
+      }
+    }
+
+    function cerrarSesion() {
+      if (confirm('¿Estás seguro de que quieres cerrar sesión?')) {
+        localStorage.removeItem('usuarioActual');
+        localStorage.removeItem('userType');
+        localStorage.removeItem('loginTime');
+        alert('👋 Sesión cerrada correctamente');
+        window.location.href = 'Iniciar sesion.html';
+      }
+    }
+  </script>
+
+  <script src="js/carrito.js"></script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cartera - El chamo garfield</title>
+  <link rel="stylesheet" href="styles.css?v=20261024" />
+  <script src="js/app.js?v=20261024"></script>
+</head>
+<body>
+
+  <header class="header" data-cabecera="admin" data-activa="cartera" data-roles="admin"></header>
+
+  <main class="section">
+    <div class="admin-container">
+      <h1 class="admin-title">Gestión de Cartera</h1>
+
+      <!-- ESTADÍSTICAS arriba, ancho completo -->
+      <div class="stats-container" style="margin-bottom:24px;">
+        <div class="stat-card">
+          <h3>💵 Total por Cobrar</h3>
+          <p id="totalPorCobrar">$0.00</p>
+        </div>
+        <div class="stat-card">
+          <h3>⏰ Pendientes</h3>
+          <p id="totalPendientes">0</p>
+        </div>
+        <div class="stat-card">
+          <h3>✅ Pagados Hoy</h3>
+          <p id="pagadosHoy">$0.00</p>
+        </div>
+        <div class="stat-card">
+          <h3>🔴 Vencidos</h3>
+          <p id="totalVencidos">0</p>
+        </div>
+      </div>
+
+      <div class="admin-layout">
+
+        <!-- IZQUIERDA: FORMULARIO + FILTROS -->
+        <div>
+          <div class="admin-form">
+            <h2 id="formTituloCartera">Nueva Cuenta por Cobrar</h2>
+            <form id="carteraForm">
+              <input type="hidden" id="editIndexCartera" value="-1">
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="clienteCartera">👤 Cliente</label>
+                  <input type="text" id="clienteCartera" placeholder="Nombre del cliente" minlength="3" maxlength="150" pattern="[A-Za-zÀ-ÖØ-öø-ÿ\s'.-]+" title="Solo se permiten letras, espacios y caracteres especiales básicos" required>
+                </div>
+                <div class="form-group">
+                  <label for="monto">💰 Monto ($)</label>
+                  <input type="number" id="monto" placeholder="0.00" min="0" step="0.01" required>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="fechaVencimiento">📅 Fecha de Vencimiento</label>
+                  <input type="date" id="fechaVencimiento" required>
+                </div>
+                <div class="form-group">
+                  <label for="estado">📊 Estado</label>
+                  <select id="estado" required>
+                    <option value="pendiente">⏰ Pendiente</option>
+                    <option value="pagado">✅ Pagado</option>
+                    <option value="vencido">🔴 Vencido</option>
+                    <option value="parcial">🟡 Pago Parcial</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="tipoDeuda">🏷️ Tipo de Deuda</label>
+                  <select id="tipoDeuda" required>
+                    <option value="venta">🛒 Venta a Crédito</option>
+                    <option value="domicilio">🚚 Domicilio Pendiente</option>
+                    <option value="proveedor">🏢 Adelanto a Proveedor</option>
+                    <option value="prestamo">💸 Préstamo Interno</option>
+                    <option value="otro">📦 Otro</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="telefonoCliente">📞 Teléfono Cliente</label>
+                  <input type="tel" id="telefonoCliente" placeholder="Número de contacto" pattern="[0-9]{7,10}" title="Debe contener entre 7 y 10 dígitos">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="descripcion">📝 Descripción</label>
+                <input type="text" id="descripcion" placeholder="Descripción de la deuda" minlength="5" maxlength="255" required>
+              </div>
+
+              <div class="form-group">
+                <label for="observacionesCartera">💬 Observaciones</label>
+                <textarea id="observacionesCartera" placeholder="Notas adicionales sobre la cuenta..." rows="3"></textarea>
+              </div>
+
+              <div class="form-buttons">
+                <button type="submit" class="btn-principal" id="submitButtonCartera">➕ Agregar a Cartera</button>
+                <button type="button" class="btn-cancelar" id="cancelEditButtonCartera" style="display:none;">❌ Cancelar Edición</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- FILTROS debajo del formulario -->
+          <div class="filtros-container" style="margin-top:20px;">
+            <h2>Filtrar Cuentas</h2>
+            <div class="filtros-cartera">
+              <select id="filtroEstado">
+                <option value="">Todos los estados</option>
+                <option value="pendiente">⏰ Pendientes</option>
+                <option value="pagado">✅ Pagados</option>
+                <option value="vencido">🔴 Vencidos</option>
+                <option value="parcial">🟡 Pagos Parciales</option>
+              </select>
+              <select id="filtroTipo">
+                <option value="">Todos los tipos</option>
+                <option value="venta">Ventas a Crédito</option>
+                <option value="domicilio">Domicilios</option>
+                <option value="proveedor">Proveedores</option>
+                <option value="prestamo">Préstamos</option>
+                <option value="otro">Otros</option>
+              </select>
+              <input type="date" id="filtroFecha" placeholder="Filtrar por fecha">
+              <button onclick="aplicarFiltrosCartera()" class="btn-accion">🔍 Filtrar</button>
+              <button onclick="limpiarFiltrosCartera()" class="btn-cancelar">🔄 Limpiar</button>
+              <button onclick="exportarCartera()" class="btn-exportar">📊 Exportar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DERECHA: LISTA -->
+        <div class="admin-list">
+          <h2>Cuentas por Cobrar</h2>
+          <div id="listaCartera">
+            <div class="lista-vacia">No hay cuentas por cobrar registradas</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer id="pieSitio" data-variante="compacto"></footer>
+
+  <script src="js/validaciones.js?v=20261024"></script>
+  <script src="js/cartera.js?v=20261024"></script>
+</body>
+</html>
