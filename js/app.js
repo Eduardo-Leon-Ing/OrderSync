@@ -32,12 +32,12 @@ const CATEGORIAS_MENU = [
 
 // Valores por defecto de la apariencia (mientras llega la respuesta del servidor)
 window.SITIO = {
-    logo: 'imagenes/Portada el chamo garfield.jpeg', favicon: null,
-    logo_texto: 'El chamo', logo_texto_destacado: 'garfield',
-    whatsapp: '573228857684', banner_subtitulo: 'Comida callejera con sabor a hogar — El chamo garfield',
-    contacto_telefonos: '317 341 2847 / 318 468 2076', contacto_direccion: 'Portal 20 de Julio',
-    contacto_email: 'elchamogarfield@example.com', horario_semana: 'Lun - Jue: 1:00 PM - 11:00 PM',
-    horario_finde: 'Vie - Dom: 1:00 PM - 12:00 AM', metodos_pago: 'Efectivo • Nequi • Daviplata',
+    logo: 'imagenes/ordersync-logo.jpg', favicon: null,
+    logo_texto: 'Order', logo_texto_destacado: 'Sync',
+    whatsapp: '573000000000', banner_subtitulo: 'Gestión gastronómica, pedidos y domicilios — OrderSync',
+    contacto_telefonos: 'Teléfono principal / Teléfono secundario', contacto_direccion: 'Dirección del establecimiento',
+    contacto_email: 'contacto@ordersync.com', horario_semana: 'Lun - Vie: Horario de atención',
+    horario_finde: 'Sáb - Dom: Horario de atención', metodos_pago: 'Efectivo • Transferencia • Tarjeta',
     instagram_url: null, footer_texto: 'Todos los derechos reservados',
     fechaMin: '2026-01-01', fechaMax: '2070-12-31',
 };
