@@ -8,57 +8,121 @@ OrderSync centraliza en un solo sistema la operación comercial y administrativa
 
 ## Enfoque y propósito del proyecto
 
-El proyecto está diseñado para resolver la desconexión habitual entre la **venta al cliente** y el **control interno del negocio**:
-
 - **Sincronización pedido → inventario:** Cada venta presencial o pedido a domicilio entregado descuenta automáticamente los insumos según la receta del producto o las unidades disponibles en bebidas envasadas.
-- **Control en servidor:** El cálculo de totales, la validación de stock y la verificación de permisos se ejecutan en el backend (PHP) para evitar manipulaciones desde el navegador.
-- **Adaptable a cualquier marca (Marca blanca):** Mediante el panel de apariencia (`apariencia.html`) y la tabla `configuracion_sitio`, es posible personalizar logo, favicon, banners, textos de marca, imágenes de categorías y datos de contacto sin modificar el código.
-
----
-
-## Módulos principales
-
-### 1. Tienda digital y experiencia del cliente
-- **Catálogo por categorías:** Hamburguesas, perros, salchipapas, arepas, clubhouse, shawarma y bebidas (`indexcliente.html`).
-- **Carrito de compras y WhatsApp:** Validación de datos de contacto/dirección desde el perfil del cliente (`perfilcliente.html`) y envío directo del pedido por WhatsApp.
-- **Identidad de marca:** Página institucional configurable (`marcacliente.html`).
-
-### 2. Punto de Venta (POS) y Domicilios
-- **Ventas (`ventas.html`):** Registro de ventas con precio sugerido por producto y descuento automático de inventario en el servidor.
-- **Domicilios (`domicilios.html`):** Seguimiento de estados, asignación de repartidor, registro de hora de salida, confirmación rápida por WhatsApp y paso automático a ventas al entregarse.
-
-### 3. Inventario, Recetas y Bebidas
-- **Inventario (`inventario.html`):** Control de ingredientes con manejo de unidad de compra y unidad de receta, proveedores, fechas de caducidad y observaciones.
-- **Recetas / Escandallo (`recetas.html`):** Asociación de ingredientes y cantidades exactas por producto.
-- **Bebidas envasadas (`gestion-bebidas.html`):** Control de stock por unidades sin necesidad de receta, ocultamiento automático al agotarse y bloqueo de ventas por encima del disponible.
-
-### 4. Cartera y Administración
-- **Cartera (`cartera.html`):** Registro y seguimiento de cuentas por cobrar / deudas de clientes con fechas de vencimiento y estados.
-- **Usuarios y roles (`usuarios.html`):** Control de acceso por roles (`cliente`, `empleado`, `admin`, `superadmin`) con sesiones en servidor, contraseñas con `bcrypt` y protección CSRF.
-- **Apariencia (`apariencia.html`):** Panel exclusivo para `superadmin` para administrar la imagen y configuración del sitio.
+- **Control en servidor:** El cálculo de totales, la validación de stock y la verificación de permisos se ejecutan en el backend (**Python + FastAPI**) para evitar manipulaciones desde el navegador.
+- **Personalizable (Marca blanca):** Mediante `apariencia.html` y `configuracion_sitio`, un `superadmin` puede cambiar logo, favicon, banners, textos de marca, imágenes de categorías y datos de contacto sin modificar el código.
 
 ---
 
 ## Stack tecnológico
 
-- **Frontend:** HTML5, CSS3 (`styles.css`) y JavaScript modular (`js/app.js`, `js/carrito.js`).
-- **Backend:** PHP con APIs dedicadas en `php/` (`nucleo.php`, `ventas_api.php`, `inventario_api.php`, `recetas_api.php`, `domicilios_api.php`, `cartera_api.php`, `bebidas_api.php`, `proveedores_api.php`, `usuarios_api.php`, `apariencia_api.php`).
-- **Base de datos:** MySQL / MariaDB (`SQL/el_chamo_garfield.sql` y `SQL/actualizacion_2026_10.sql`).
+- **Backend:** Python 3.10+, FastAPI, Uvicorn, PyMySQL, Bcrypt (`backend/`).
+- **Frontend:** HTML5, CSS3 (`styles.css`) y JavaScript modular (`js/app.js`, `js/carrito.js`). FastAPI sirve directamente los archivos estáticos del frontend.
+- **Base de datos:** MySQL 8.0+ / MariaDB (`SQL/`).
 
 ---
 
-## Instalación rápida
+## Módulos principales
 
-1. **Base de datos:** Importa `SQL/el_chamo_garfield.sql` en MySQL/MariaDB (phpMyAdmin) y ejecuta `SQL/actualizacion_2026_10.sql` para asegurar las tablas y columnas más recientes.
-2. **Configuración privada:** Copia `php/config.local.example.php` como `php/config.local.php` y configura las credenciales de tu base de datos y los códigos de acceso de administrador/empleado (este archivo está excluido de Git mediante `.gitignore`).
-3. **Permisos de escritura:** Asegúrate de que las carpetas `imagenes/perfiles`, `imagenes/sitio` e `imagenes/productos` tengan permisos de escritura.
-4. **Superadministrador:** Asigna el rol `superadmin` en la tabla `usuarios` al usuario encargado de administrar la apariencia del sitio.
+- **Tienda digital y carrito:** Catálogo por categorías (`indexcliente.html`), marca (`marcacliente.html`), perfil de cliente (`perfilcliente.html`) y envío de pedidos por WhatsApp.
+- **Punto de Venta (POS) y Domicilios:** Registro de ventas (`ventas.html`) y gestión de despachos con asignación de repartidor y tiempos (`domicilios.html`).
+- **Inventario, Recetas y Bebidas:** Control de insumos con conversión de unidades (`inventario.html`), escandallo por producto (`recetas.html`) y bebidas envasadas por unidad (`gestion-bebidas.html`).
+- **Cartera, Usuarios y Apariencia:** Cuentas por cobrar (`cartera.html`), administración de roles (`usuarios.html`) y personalización visual (`apariencia.html`).
+
+---
+
+## Guía para levantar todo el proyecto (Base de datos + Backend + Frontend)
+
+### Requisitos previos
+- **Python 3.10 o superior** (con `pip`).
+- **MySQL 8.0+** o **MariaDB** (por ejemplo, **Laragon**, XAMPP, o una base MySQL en la nube como Aiven).
+
+---
+
+### 1. Levantar e importar la Base de Datos
+
+1. Inicia tu servidor MySQL (en **Laragon**: clic en **Iniciar Todo**).
+2. Abre **HeidiSQL** (o phpMyAdmin) y crea una base de datos llamada **`ordersync`** (`utf8mb4`).
+3. Selecciona la base `ordersync` y ejecuta los scripts SQL en este orden:
+   - Primero: `SQL/ordersync.sql`
+   - Segundo:
+     - Si usas **MySQL 8.0+** (como Laragon): ejecuta `SQL/actualizacion_mysql8.sql`
+     - Si usas **MariaDB**: ejecuta `SQL/actualizacion_2026_10.sql`
+
+---
+
+### 2. Configurar variables de entorno (`.env`)
+
+En la raíz del proyecto (`OrderSync/`), crea tu archivo `.env` a partir de `.env.example`:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Abre `.env` y configura tus credenciales:
+
+```ini
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_USUARIO=root
+DB_PASSWORD=
+DB_NOMBRE=ordersync
+DB_SSL=false
+
+# Códigos para registrar/iniciar sesión como Admin o Empleado
+CODIGO_ADMIN=admin2026
+CODIGO_EMPLEADO=emp2026
+
+# Clave secreta para firmar las cookies de sesión
+SECRET_KEY=cambia-esta-clave-secreta-en-produccion
+HTTPS=false
+```
+
+*(Si usas una base en la nube que requiera conexión segura, cambia `DB_SSL=true` y coloca el `DB_HOST`, `DB_PORT`, `DB_USUARIO` y `DB_PASSWORD` de tu proveedor).*
+
+---
+
+### 3. Instalar dependencias y levantar Backend + Frontend
+
+En PowerShell dentro de la carpeta `OrderSync`:
+
+**Opción A — Instalación directa con Python global:**
+```powershell
+py -m pip install -r backend/requirements.txt
+py -m uvicorn backend.main:app --reload --port 8000
+```
+
+**Opción B — Usando entorno virtual (`.venv`):**
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload --port 8000
+```
+
+> **Nota:** `uvicorn` levanta al mismo tiempo el **backend (APIs)** y el **frontend (HTML/CSS/JS)** en el mismo puerto.
+
+---
+
+### 4. Abrir la aplicación
+
+- **Sitio / Frontend:** [http://localhost:8000/](http://localhost:8000/)
+- **Documentación interactiva de APIs (Swagger):** [http://localhost:8000/docs](http://localhost:8000/docs)
+
+---
+
+### 5. (Opcional) Activar un Super Administrador
+
+Para acceder al panel de personalización visual (`apariencia.html`), registra primero tu usuario como **Admin** usando el `CODIGO_ADMIN` de tu `.env` y luego ejecuta en tu base de datos:
+
+```sql
+UPDATE usuarios SET tipo = 'superadmin' WHERE usuario = 'TU_USUARIO';
+```
 
 ---
 
 ## Seguridad implementada
 
-- Sesiones y validación de roles directamente en el servidor (`php/nucleo.php`).
-- Hash de contraseñas con `bcrypt`.
-- Protección CSRF en peticiones que modifican datos.
-- Exclusión de credenciales privadas y archivos subidos mediante `.gitignore`.
+- Sesiones firmadas en servidor (`SessionMiddleware`) y validación de roles (`usuario`, `empleado`, `admin`, `superadmin`).
+- Contraseñas cifradas con `bcrypt` (actualización automática desde hashes SHA-256 heredados).
+- Protección CSRF mediante encabezado `X-Requested-With: XMLHttpRequest`.
+- Exclusión de credenciales privadas (`.env`) y archivos subidos mediante `.gitignore`.
