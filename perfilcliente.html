@@ -383,8 +383,9 @@
         const display = p.nombre || p.usuario;
         const inicial = display.charAt(0).toUpperCase();
         const avatarEl = document.getElementById("pcAvatar");
-        avatarEl.innerHTML = p.foto_perfil
-          ? `<img src="${p.foto_perfil}?t=${Date.now()}" alt="Foto de perfil">`
+        const fotoUrl = p.foto_perfil && window.resolverUrlServidor ? window.resolverUrlServidor(p.foto_perfil) : p.foto_perfil;
+        avatarEl.innerHTML = fotoUrl
+          ? `<img src="${fotoUrl}?t=${Date.now()}" alt="Foto de perfil">`
           : inicial;
         document.getElementById("pcNombre").textContent   = display;
         document.getElementById("pcUsuarioSub").textContent = "@" + p.usuario;
@@ -547,8 +548,9 @@
         const res    = await fetch(`${API}?action=subir_foto`, { method: "POST", body: formData });
         const result = await res.json();
         if (result.success) {
+          const nuevaFotoUrl = result.foto_perfil && window.resolverUrlServidor ? window.resolverUrlServidor(result.foto_perfil) : result.foto_perfil;
           document.getElementById("pcAvatar").innerHTML =
-            `<img src="${result.foto_perfil}?t=${Date.now()}" alt="Foto de perfil">`;
+            `<img src="${nuevaFotoUrl}?t=${Date.now()}" alt="Foto de perfil">`;
           mostrarMsg("msgFoto","success","✅ Foto actualizada");
         } else {
           mostrarMsg("msgFoto","error","❌ " + result.error);

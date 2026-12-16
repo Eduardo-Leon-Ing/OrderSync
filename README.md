@@ -126,3 +126,9 @@ UPDATE usuarios SET tipo = 'superadmin' WHERE usuario = 'TU_USUARIO';
 - Contraseñas cifradas con `bcrypt` (actualización automática desde hashes SHA-256 heredados).
 - Protección CSRF mediante encabezado `X-Requested-With: XMLHttpRequest`.
 - Exclusión de credenciales privadas (`.env`) y archivos subidos mediante `.gitignore`.
+
+---
+
+## Versión móvil Android (APK)
+
+OrderSync incluye soporte para empaquetado Android con **Capacitor** conectado al mismo backend FastAPI y base de datos MySQL en la nube. Consulta la guía completa en [MOBILE_APK.md](MOBILE_APK.md).

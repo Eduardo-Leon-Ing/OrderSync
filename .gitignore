@@ -13,3 +13,7 @@ imagenes/perfiles/*
 !imagenes/perfiles/.gitkeep
 imagenes/sitio/*
 !imagenes/sitio/.gitkeep
+
+# Dependencias y bundle generado para la app móvil (Capacitor)
+node_modules/
+www/

@@ -11,6 +11,7 @@ from backend.db import execute, fetch_all, fetch_one, get_db
 from backend.security import (
     ApiError,
     codigo_valido,
+    crear_token_sesion,
     datos_sesion,
     es_superadmin,
     hash_password,
@@ -132,7 +133,7 @@ async def usuarios_api(
             "SELECT id, usuario, tipo, nombre, telefono, direccion FROM usuarios WHERE id = %s",
             (int(cuenta["id"]),),
         )
-        return {"success": True, **datos_sesion(u)}
+        return {"success": True, "token": crear_token_sesion(int(cuenta["id"])), **datos_sesion(u)}
 
     if action == "logout":
         request.session.clear()

@@ -8,6 +8,7 @@ from typing import Any
 
 import bcrypt
 from fastapi import Depends, HTTPException, Request
+from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 
 from backend.config import settings
 from backend.db import execute, fetch_one, get_db
@@ -54,8 +55,32 @@ def codigo_valido(codigo: str, clave: str) -> bool:
     return bool(esperado) and hmac.compare_digest(esperado, codigo)
 
 
+def _token_serializer() -> URLSafeTimedSerializer:
+    return URLSafeTimedSerializer(settings.secret_key, salt="ordersync-auth")
+
+
+def crear_token_sesion(usuario_id: int) -> str:
+    """Genera un token firmado para clientes móviles (Capacitor / API)."""
+    return _token_serializer().dumps({"uid": int(usuario_id)})
+
+
+def leer_token_sesion(token: str) -> int | None:
+    try:
+        data = _token_serializer().loads(token, max_age=settings.token_max_age_seconds)
+        uid = int(data.get("uid") or 0)
+        return uid if uid > 0 else None
+    except (BadSignature, SignatureExpired, TypeError, ValueError):
+        return None
+
+
 def usuario_sesion(request: Request, conn: Any = Depends(get_db)) -> dict[str, Any] | None:
-    uid = request.session.get("usuario_id")
+    auth = request.headers.get("Authorization", "").strip()
+    if auth.lower().startswith("bearer "):
+        token = auth[7:].strip()
+        uid = leer_token_sesion(token) if token else None
+    else:
+        uid = request.session.get("usuario_id")
+
     if not uid:
         return None
     return fetch_one(

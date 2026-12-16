@@ -20,6 +20,36 @@
 const RUTA_LOGIN  = 'Iniciar sesion.html';
 const RUTA_INICIO = 'indexcliente.html';
 
+const esCapacitor = Boolean(window.Capacitor?.isNativePlatform?.() || location.protocol === 'capacitor:');
+
+function obtenerApiBase() {
+    let raw = '';
+    try {
+        raw = String(window.ORDERSYNC_API_URL || localStorage.getItem('ordersync_api_url') || '').trim();
+    } catch (_) {
+        raw = String(window.ORDERSYNC_API_URL || '').trim();
+    }
+    return raw.replace(/\/+$/, '');
+}
+
+function esRutaServidorDinamica(ruta) {
+    return /^(?:\/)?imagenes\/(?:productos|perfiles|sitio)\//i.test(String(ruta || '').trim());
+}
+
+function resolverUrlServidor(ruta) {
+    const val = String(ruta || '').trim();
+    if (!val) return val;
+    if (/^(?:https?:|data:|blob:)/i.test(val)) return val;
+    const base = obtenerApiBase();
+    if (base && esRutaServidorDinamica(val)) {
+        return `${base}/${val.replace(/^\/+/, '')}`;
+    }
+    return val;
+}
+window.obtenerApiBase = obtenerApiBase;
+window.resolverUrlServidor = resolverUrlServidor;
+window.esAppMovil = () => esCapacitor;
+
 const CATEGORIAS_MENU = [
     ['hamburguesas', 'Hamburguesas', 'hamburguesas.html'],
     ['perros', 'Perros', 'perros.html'],
@@ -53,11 +83,25 @@ const nombreSitio = () => `${window.SITIO.logo_texto} ${window.SITIO.logo_texto_
 (function prepararFetch() {
     const fetchOriginal = window.fetch.bind(window);
     window.fetch = function (url, opciones = {}) {
+        const base = obtenerApiBase();
+        let destino = String(url || '');
+        if (base && /^\/?php\//i.test(destino)) {
+            destino = `${base}/${destino.replace(/^\/+/, '')}`;
+        }
+
         const headers = new Headers(opciones.headers || {});
         headers.set('X-Requested-With', 'XMLHttpRequest');
         if (!headers.has('Accept')) headers.set('Accept', 'application/json');
-        return fetchOriginal(url, { credentials: 'same-origin', ...opciones, headers }).then(res => {
-            if (res.status === 401 && localStorage.getItem('usuarioActual') && !String(url).includes('action=login')) {
+        try {
+            const token = localStorage.getItem('authToken');
+            if (token && !headers.has('Authorization')) {
+                headers.set('Authorization', `Bearer ${token}`);
+            }
+        } catch (_) {}
+
+        const credenciales = base ? 'omit' : 'same-origin';
+        return fetchOriginal(destino, { credentials: credenciales, ...opciones, headers }).then(res => {
+            if (res.status === 401 && localStorage.getItem('usuarioActual') && !destino.includes('action=login')) {
                 limpiarSesionLocal();
                 window.location.href = RUTA_LOGIN;
             }
@@ -70,7 +114,7 @@ const nombreSitio = () => `${window.SITIO.logo_texto} ${window.SITIO.logo_texto_
 // Sesión: el servidor manda; localStorage solo sirve para mostrar nombre y rol rápido
 // ---------------------------------------------------------------------
 function limpiarSesionLocal() {
-    try { ['usuarioActual', 'userType', 'usuarioId', 'usuarioNombre', 'loginTime'].forEach(k => localStorage.removeItem(k)); } catch (_) {}
+    try { ['usuarioActual', 'userType', 'usuarioId', 'usuarioNombre', 'loginTime', 'authToken', 'esSuperAdmin'].forEach(k => localStorage.removeItem(k)); } catch (_) {}
 }
 
 function sesionLocal() {
@@ -122,7 +166,7 @@ async function cerrarSesion() {
 function htmlLogo() {
     const s = window.SITIO;
     return `<a href="${RUTA_INICIO}" class="logo" aria-label="Ir al inicio">
-        <img src="${escHtml(s.logo)}" alt="${escHtml(nombreSitio())}">
+        <img src="${escHtml(resolverUrlServidor(s.logo))}" alt="${escHtml(nombreSitio())}">
         <span class="logo-text">${escHtml(s.logo_texto)} <strong>${escHtml(s.logo_texto_destacado)}</strong></span>
     </a>`;
 }
@@ -259,7 +303,7 @@ function pintarFooter() {
       <div class="container footer-grid" id="contacto">
         <div class="footer-col footer-marca">
           <a href="${RUTA_INICIO}" class="footer-logo">
-            <img src="${escHtml(s.logo)}" alt="${escHtml(nombreSitio())}">
+            <img src="${escHtml(resolverUrlServidor(s.logo))}" alt="${escHtml(nombreSitio())}">
             <span>${escHtml(s.logo_texto)} <strong>${escHtml(s.logo_texto_destacado)}</strong></span>
           </a>
           <p class="footer-lema">${escHtml(s.banner_subtitulo)}</p>
@@ -308,11 +352,11 @@ function pintarFooter() {
 function aplicarApariencia() {
     const s = window.SITIO;
     document.querySelectorAll('[data-sitio]').forEach(el => { el.textContent = s[el.dataset.sitio] ?? ''; });
-    document.querySelectorAll('[data-sitio-img]').forEach(el => { if (s[el.dataset.sitioImg]) el.src = s[el.dataset.sitioImg]; });
+    document.querySelectorAll('[data-sitio-img]').forEach(el => { if (s[el.dataset.sitioImg]) el.src = resolverUrlServidor(s[el.dataset.sitioImg]); });
     document.querySelectorAll('[data-sitio-wa]').forEach(el => { el.href = `https://wa.me/${s.whatsapp}`; });
     // Imagen de fondo del banner (con la misma capa oscura del CSS original)
     document.querySelectorAll('[data-sitio-fondo]').forEach(el => {
-        const url = String(s[el.dataset.sitioFondo] || '').replace(/'/g, '%27');
+        const url = String(resolverUrlServidor(s[el.dataset.sitioFondo]) || '').replace(/'/g, '%27');
         if (url) el.style.background = `linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('${url}') no-repeat center/cover`;
     });
     // Texto con párrafos (separados por una línea en blanco): se escapa, nunca se inserta HTML
@@ -329,7 +373,7 @@ function aplicarApariencia() {
 
     let icono = document.querySelector('link[rel="icon"]');
     if (!icono) { icono = document.createElement('link'); icono.rel = 'icon'; document.head.appendChild(icono); }
-    icono.href = s.favicon || s.logo;
+    icono.href = resolverUrlServidor(s.favicon || s.logo);
 
     document.dispatchEvent(new CustomEvent('apariencia-lista', { detail: s }));
 }

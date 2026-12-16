@@ -311,7 +311,7 @@ function renderRecetas(recetasAMostrar) {
                 <div class="receta-header">
                     <div style="display:flex; align-items:center; gap:16px; flex:1;">
                         ${imagenUrl
-                            ? `<img src="${imagenUrl}" alt="${nombreProducto}"
+                            ? `<img src="${window.resolverUrlServidor ? window.resolverUrlServidor(imagenUrl) : imagenUrl}" alt="${nombreProducto}"
                                     style="width:90px; height:90px; object-fit:cover;
                                            border-radius:10px; border:2px solid var(--border);
                                            box-shadow:0 2px 8px rgba(0,0,0,0.2);"
@@ -489,7 +489,7 @@ function abrirModalInfo(nombreProducto) {
     document.getElementById('modalCategoria').value    = info.categoria    || '';
     const prev = document.getElementById('modalImagenPreview');
     prev.innerHTML = info.imagen_url
-        ? `<img src="${info.imagen_url}" alt="preview"
+        ? `<img src="${window.resolverUrlServidor ? window.resolverUrlServidor(info.imagen_url) : info.imagen_url}" alt="preview"
                 style="max-width:180px; max-height:140px; border-radius:8px;
                        border:2px solid var(--border);"
                 onerror="this.style.display='none'">`

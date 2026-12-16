@@ -16,8 +16,9 @@ function htmlCampo(clave, campo, valor, personalizado) {
     let control;
 
     if (esImagen) {
-        const vista = valor
-            ? `<img src="${escA(valor)}" alt="" data-vista="${clave}">`
+        const srcImg = valor && window.resolverUrlServidor ? window.resolverUrlServidor(valor) : valor;
+        const vista = srcImg
+            ? `<img src="${escA(srcImg)}" alt="" data-vista="${clave}">`
             : `<div class="apa-vacia" data-vista="${clave}">Sin imagen</div>`;
         const acepta = campo.tipo === 'favicon' ? '.png,.ico' : 'image/jpeg,image/png,image/webp,image/gif';
         control = `<div class="apa-img">${vista}

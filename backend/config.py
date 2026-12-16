@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     secret_key: str = "cambia-esta-clave-secreta-en-produccion"
     session_cookie_name: str = "chamo_sesion"
     https: bool = False
+    token_max_age_seconds: int = 60 * 60 * 24 * 30
+    cors_origins: str = "https://localhost,http://localhost,capacitor://localhost,http://127.0.0.1:8000"
 
     # Rango permitido en calendarios
     fecha_min: str = "2026-01-01"

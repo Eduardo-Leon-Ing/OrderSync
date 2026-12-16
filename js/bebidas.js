@@ -55,8 +55,9 @@ function mostrarBebidas() {
 
     $('bebLista').innerHTML = lista.map(b => {
         const est = estadoStock(b.stock);
-        const img = b.imagen_url
-            ? `<img src="${escHtml(b.imagen_url)}" alt="" onerror="this.outerHTML='<div class=&quot;beb-sin-img&quot;>${IMAGEN_DEFECTO}</div>'">`
+        const imgUrl = b.imagen_url ? (window.resolverUrlServidor ? window.resolverUrlServidor(b.imagen_url) : b.imagen_url) : '';
+        const img = imgUrl
+            ? `<img src="${escHtml(imgUrl)}" alt="" onerror="this.outerHTML='<div class=&quot;beb-sin-img&quot;>${IMAGEN_DEFECTO}</div>'">`
             : `<div class="beb-sin-img">${IMAGEN_DEFECTO}</div>`;
         return `
         <div class="beb-item ${est.clase}" data-id="${b.id}">
@@ -158,8 +159,9 @@ function editarBebida(b) {
     $('bebProveedor').value = b.proveedor || '';
     $('bebCaducidad').value = b.fecha_caducidad || '';
     $('bebImagen').value = '';
-    $('bebVista').outerHTML = b.imagen_url
-        ? `<img id="bebVista" src="${escHtml(b.imagen_url)}" alt="">`
+    const imgEdit = b.imagen_url ? (window.resolverUrlServidor ? window.resolverUrlServidor(b.imagen_url) : b.imagen_url) : '';
+    $('bebVista').outerHTML = imgEdit
+        ? `<img id="bebVista" src="${escHtml(imgEdit)}" alt="">`
         : `<div class="beb-sin-img" id="bebVista">${IMAGEN_DEFECTO}</div>`;
 
     $('bebTitulo').textContent = '✏️ Editar bebida';

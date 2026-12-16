@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: ordersync
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: DB_SSL
+        value: "true"
+      - key: HTTPS
+        value: "true"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USUARIO
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NOMBRE
+        value: ordersync
+      - key: CODIGO_ADMIN
+        sync: false
+      - key: CODIGO_EMPLEADO
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://localhost,http://localhost,capacitor://localhost
