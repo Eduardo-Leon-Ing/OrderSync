@@ -75,64 +75,8 @@
     </div>
   </div>
 
-  <script>
-    const CATEGORIA = 'arepas';
-    const IMAGEN_POR_DEFECTO = 'imagenes/arepa1.jpg';
-
-    document.addEventListener('DOMContentLoaded', () => cargarTarjetasCategoria());
-
-    function escHtmlCatalogo(s) {
-      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    async function cargarTarjetasCategoria() {
-      const grid = document.getElementById('gridCatalogo');
-      try {
-        const res       = await fetch('php/recetas_api.php?action=catalogo&categoria=' + encodeURIComponent(CATEGORIA));
-        const data      = await res.json();
-        const productos = data.productos || [];
-        const total     = data.total ?? productos.length;
-
-        if (total === 0) return; // nada configurado en la base de datos: se quedan las tarjetas de respaldo
-
-        // La imagen por defecto de la categoría se puede cambiar en Apariencia
-        const sitio = await window.APARIENCIA_LISTA;
-        const imagenDefectoRaw = sitio['portada_' + CATEGORIA] || IMAGEN_POR_DEFECTO;
-        const imagenDefecto = window.resolverUrlServidor ? window.resolverUrlServidor(imagenDefectoRaw) : imagenDefectoRaw;
-
-        grid.innerHTML = '';
-        if (productos.length === 0) {
-          // Hay productos configurados, pero ninguno tiene stock (ingredientes o bebidas agotadas)
-          grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px 20px;color:var(--muted);">
-            😔 <strong>Por ahora no tenemos disponibilidad en esta categoría.</strong><br>
-            Estamos reabasteciendo, vuelve a intentarlo pronto.
-          </div>`;
-          return;
-        }
-
-        productos.forEach(p => {
-          const precio = Number.parseFloat(p.precio) || 0;
-          const nombre = p.nombre_mostrar && p.nombre_mostrar.trim() ? p.nombre_mostrar : p.nombre_producto;
-          const imgSrc = p.imagen_url
-            ? (window.resolverUrlServidor ? window.resolverUrlServidor(p.imagen_url) : p.imagen_url)
-            : imagenDefecto;
-          const card = document.createElement('div');
-          card.className = 'card';
-          card.innerHTML = `
-            <img src="${escHtmlCatalogo(imgSrc)}" alt="${escHtmlCatalogo(p.nombre_producto)}">
-            <div class="card-title">${escHtmlCatalogo(nombre)}</div>
-            ${p.descripcion ? `<p>${escHtmlCatalogo(p.descripcion)}</p>` : ''}
-            <div class="card-precio">$${precio.toLocaleString()}</div>
-            <button class="btn-agregar">🛒 Agregar al Carrito</button>`;
-          card.querySelector('img').addEventListener('error', function () { this.src = imagenDefecto; }, { once: true });
-          card.querySelector('button').addEventListener('click', () => agregarAlCarrito(p.nombre_producto, precio, CATEGORIA));
-          grid.appendChild(card);
-        });
-      } catch (e) {
-        console.warn('No se pudieron cargar productos dinámicos, usando tarjetas de respaldo.');
-      }
-    }
-  </script>
+  <script src="js/catalogo.js?v=20261220"></script>
+  <script>cargarCatalogoCategoria('arepas', 'imagenes/arepa1.jpg');</script>
 
   <script src="js/carrito.js?v=20261024"></script>
 </body>
