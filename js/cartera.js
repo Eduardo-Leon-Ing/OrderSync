@@ -271,7 +271,7 @@ document.getElementById("carteraForm").addEventListener("submit", async function
             alert(editId !== "-1" ? "✅ Cuenta actualizada" : "✅ Cuenta agregada");
             document.getElementById("carteraForm").reset();
             cancelarEdicion();
-            cargarCartera();
+            await cargarCartera();
         } else {
             alert("❌ Error: " + (result.error || "Error desconocido"));
         }
@@ -326,7 +326,7 @@ async function eliminarCuenta(id){
         const result = JSON.parse(
             await (await fetch(`${API_URL}?id=${id}`, { method: "DELETE" })).text()
         );
-        if(result.success){ alert("✅ Eliminado"); cargarCartera(); }
+        if(result.success){ alert("✅ Eliminado"); await cargarCartera(); }
         else alert("❌ Error eliminando");
     } catch(e){ alert("❌ Error eliminando"); }
 }
@@ -517,7 +517,7 @@ async function guardarEdicionWSP() {
         if (result.success) {
             alert("✅ Pedido actualizado");
             cerrarModalWSP();
-            cargarCartera();
+            await cargarCartera();
         } else {
             alert("❌ Error: " + (result.error || "Error desconocido"));
         }
@@ -541,7 +541,7 @@ async function eliminarPedidoWSP(cliente, metodo_pago, fecha_grupo) {
         const result = await res.json();
         if (result.success) {
             alert("✅ Pedido eliminado");
-            cargarCartera();
+            await cargarCartera();
         } else {
             alert("❌ Error: " + (result.error || "Error desconocido"));
         }

@@ -108,6 +108,8 @@
       cursor: pointer;
       color: #888;
       font-weight: 600;
+      background: transparent;
+      border: none;
       border-bottom: 2px solid transparent;
       margin-bottom: -2px;
       transition: all 0.2s;
@@ -134,8 +136,8 @@
 
       <!-- TABS -->
       <div class="auth-tabs">
-        <div class="auth-tab active" onclick="mostrarLogin()">Iniciar Sesión</div>
-        <div class="auth-tab" onclick="mostrarRegistro()">Crear Cuenta</div>
+        <button type="button" class="auth-tab active" onclick="mostrarLogin()">Iniciar Sesión</button>
+        <button type="button" class="auth-tab" onclick="mostrarRegistro()">Crear Cuenta</button>
       </div>
 
       <!-- TIPO DE USUARIO -->
@@ -148,10 +150,10 @@
       <!-- LOGIN -->
       <div id="loginDiv">
         <form class="auth-form" id="loginForm">
-          <input type="text" id="loginUsuario" placeholder="Usuario" minlength="3" maxlength="50" required />
-          <input type="password" id="loginPassword" placeholder="Contraseña" minlength="6" maxlength="255" required />
+          <input type="text" id="loginUsuario" aria-label="Usuario" placeholder="Usuario" minlength="3" maxlength="50" required />
+          <input type="password" id="loginPassword" aria-label="Contraseña" placeholder="Contraseña" minlength="6" maxlength="255" required />
           <div class="code-section" id="loginCodeSection">
-            <label>🔑 Código de acceso</label>
+            <label for="loginCodigo">🔑 Código de acceso</label>
             <input type="password" id="loginCodigo" placeholder="Código de administrador" />
           </div>
           <div id="loginMsg"></div>
@@ -162,11 +164,11 @@
       <!-- REGISTRO -->
       <div id="registroDiv" class="oculto">
         <form class="auth-form" id="registroForm">
-          <input type="text" id="regUsuario" placeholder="Nombre de usuario" minlength="3" maxlength="50" pattern="[A-Za-z0-9_.-]+" title="Solo letras, números, guiones y guiones bajos" required />
-          <input type="password" id="regPassword" placeholder="Contraseña (mín. 6 caracteres)" minlength="6" maxlength="255" required />
-          <input type="password" id="regConfirmar" placeholder="Confirmar contraseña" minlength="6" maxlength="255" required />
+          <input type="text" id="regUsuario" aria-label="Nombre de usuario" placeholder="Nombre de usuario" minlength="3" maxlength="50" pattern="[A-Za-z0-9_.-]+" title="Solo letras, números, guiones y guiones bajos" required />
+          <input type="password" id="regPassword" aria-label="Contraseña" placeholder="Contraseña (mín. 6 caracteres)" minlength="6" maxlength="255" required />
+          <input type="password" id="regConfirmar" aria-label="Confirmar contraseña" placeholder="Confirmar contraseña" minlength="6" maxlength="255" required />
           <div class="code-section" id="regCodeSection">
-            <label>🔑 Código de acceso especial</label>
+            <label for="regCodigo">🔑 Código de acceso especial</label>
             <input type="password" id="regCodigo" placeholder="Código de admin/empleado" />
           </div>
           <div id="registroMsg"></div>
@@ -182,7 +184,7 @@
         </div>
         <div id="servidorFormWrap" style="display:none;">
           <p style="color:var(--muted); margin:0 0 8px;">Escribe la dirección del servidor de OrderSync (la misma de la versión web).</p>
-          <input type="url" id="servidorApiInput" placeholder="https://ordersync.onrender.com" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); margin-bottom:8px;" />
+          <input type="url" id="servidorApiInput" aria-label="Dirección del servidor API" placeholder="https://ordersync.onrender.com" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); margin-bottom:8px;" />
           <button type="button" id="guardarServidorBtn" class="btn-auth" style="padding:8px 12px; font-size:0.85rem;">Guardar servidor</button>
           <div id="servidorMsg" style="margin-top:6px;"></div>
         </div>
@@ -343,7 +345,8 @@
       });
 
       btnGuardar?.addEventListener("click", async () => {
-        const val = input.value.trim().replace(/\/+$/, "");
+        let val = input.value.trim();
+        while (val.endsWith("/")) val = val.slice(0, -1);
         const permiteHttp = Boolean(window.APP_PERMITE_HTTP);
         const formatoOk = permiteHttp ? /^https?:\/\/[^\s\/]+/i.test(val) : /^https:\/\/[^\s\/]+/i.test(val);
         if (!formatoOk) {

@@ -154,11 +154,11 @@ async function crearPedidoDomicilio(datos) {
         const data = await res.json();
         if (data.success) return data.id;
         console.warn('No se pudo registrar el pedido a domicilio:', data.error);
-        uiAviso('❌ ' + (data.error || 'No se pudo registrar tu pedido. Intenta de nuevo.'), 'No se pudo registrar');
+        void uiAviso('❌ ' + (data.error || 'No se pudo registrar tu pedido. Intenta de nuevo.'), 'No se pudo registrar');
         return null;
     } catch (e) {
         console.warn('Error de conexión registrando el pedido:', e);
-        uiAviso('❌ Error de conexión. Intenta de nuevo o escríbenos por WhatsApp.', 'Error de conexión');
+        void uiAviso('❌ Error de conexión. Intenta de nuevo o escríbenos por WhatsApp.', 'Error de conexión');
         return null;
     }
 }
@@ -170,7 +170,7 @@ let enviandoPedido = false;
 async function enviarPorWhatsApp() {
     if (enviandoPedido) return;
     if (carrito.length === 0) {
-        uiAviso('🛒 Tu carrito está vacío');
+        void uiAviso('🛒 Tu carrito está vacío');
         return;
     }
 
@@ -250,7 +250,7 @@ async function procesarPedido(botonComprar) {
 
     // El enlace se abre con un toque del cliente (window.open tras un await
     // suele ser bloqueado en móviles)
-    uiDialogo({
+    void uiDialogo({
         titulo: '✅ ¡Pedido registrado!',
         html: `<p class="ui-dialogo-texto">Tu pedido #${escaparHTML(idPedido)} quedó en preparación.
 Envíanos el resumen por WhatsApp para confirmarlo. Podrás ver el estado y confirmar la entrega desde "Mi Perfil".</p>`,

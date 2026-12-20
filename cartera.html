@@ -109,14 +109,14 @@
           <div class="filtros-container" style="margin-top:20px;">
             <h2>Filtrar Cuentas</h2>
             <div class="filtros-cartera">
-              <select id="filtroEstado">
+              <select id="filtroEstado" aria-label="Filtrar por estado">
                 <option value="">Todos los estados</option>
                 <option value="pendiente">⏰ Pendientes</option>
                 <option value="pagado">✅ Pagados</option>
                 <option value="vencido">🔴 Vencidos</option>
                 <option value="parcial">🟡 Pagos Parciales</option>
               </select>
-              <select id="filtroTipo">
+              <select id="filtroTipo" aria-label="Filtrar por tipo">
                 <option value="">Todos los tipos</option>
                 <option value="venta">Ventas a Crédito</option>
                 <option value="domicilio">Domicilios</option>
@@ -124,7 +124,7 @@
                 <option value="prestamo">Préstamos</option>
                 <option value="otro">Otros</option>
               </select>
-              <input type="date" id="filtroFecha" placeholder="Filtrar por fecha">
+              <input type="date" id="filtroFecha" aria-label="Filtrar por fecha" placeholder="Filtrar por fecha">
               <button onclick="aplicarFiltrosCartera()" class="btn-accion">🔍 Filtrar</button>
               <button onclick="limpiarFiltrosCartera()" class="btn-cancelar">🔄 Limpiar</button>
               <button onclick="exportarCartera()" class="btn-exportar">📊 Exportar</button>

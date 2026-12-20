@@ -111,7 +111,7 @@
         }
 
         productos.forEach(p => {
-          const precio = parseFloat(p.precio) || 0;
+          const precio = Number.parseFloat(p.precio) || 0;
           const nombre = p.nombre_mostrar && p.nombre_mostrar.trim() ? p.nombre_mostrar : p.nombre_producto;
           const imgSrc = p.imagen_url
             ? (window.resolverUrlServidor ? window.resolverUrlServidor(p.imagen_url) : p.imagen_url)

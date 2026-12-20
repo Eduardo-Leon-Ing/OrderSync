@@ -27,7 +27,7 @@ function validarSoloNumeros(valor) {
  * Valida que un valor sea un número decimal válido (puede tener decimales)
  */
 function validarNumeroDecimal(valor) {
-  const patron = /^[0-9]+\.?[0-9]*$/;
+  const patron = /^[0-9]+(?:\.[0-9]+)?$/;
   return patron.test(valor);
 }
 
@@ -43,7 +43,7 @@ function validarTelefono(valor) {
  * Valida formato de email
  */
 function validarEmail(valor) {
-  const patron = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const patron = /^[^\s@]+@[^\s@.]+\.[^\s@]+$/;
   return patron.test(valor);
 }
 

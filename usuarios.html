@@ -379,9 +379,9 @@
       <!-- TOOLBAR -->
       <div class="toolbar">
         <div class="toolbar-search">
-          <input type="text" id="inputBuscar" placeholder="Buscar por usuario, nombre o correo…" />
+          <input type="text" id="inputBuscar" aria-label="Buscar por usuario, nombre o correo" placeholder="Buscar por usuario, nombre o correo…" />
         </div>
-        <select id="filtrTipo">
+        <select id="filtrTipo" aria-label="Filtrar por tipo de usuario">
           <option value="">Todos los tipos</option>
           <option value="admin">🔐 Admin</option>
           <option value="empleado">👷 Empleado</option>
@@ -431,27 +431,27 @@
       <form class="modal-form" id="formEditar">
         <input type="hidden" id="editId" />
         <div>
-          <label>👤 Usuario</label>
+          <label for="editUsuario">👤 Usuario</label>
           <input type="text" id="editUsuario" readonly />
         </div>
         <div>
-          <label>📛 Nombre completo</label>
+          <label for="editNombre">📛 Nombre completo</label>
           <input type="text" id="editNombre" placeholder="Nombre completo" minlength="3" maxlength="150" pattern="[A-Za-zÀ-ÖØ-öø-ÿ\s'.-]+" title="Solo letras, espacios y caracteres especiales básicos" />
         </div>
         <div>
-          <label>📧 Correo</label>
+          <label for="editCorreo">📧 Correo</label>
           <input type="email" id="editCorreo" placeholder="correo@ejemplo.com" maxlength="150" />
         </div>
         <div>
-          <label>📞 Teléfono</label>
+          <label for="editTelefono">📞 Teléfono</label>
           <input type="tel" id="editTelefono" placeholder="Número de contacto" pattern="[0-9]{7,10}" title="Debe contener entre 7 y 10 dígitos" />
         </div>
         <div>
-          <label>📍 Dirección</label>
+          <label for="editDireccion">📍 Dirección</label>
           <input type="text" id="editDireccion" placeholder="Dirección" minlength="5" maxlength="255" />
         </div>
         <div>
-          <label>🏷️ Tipo de cuenta</label>
+          <label for="editTipo">🏷️ Tipo de cuenta</label>
           <select id="editTipo">
             <option value="usuario">👤 Usuario</option>
             <option value="empleado">👷 Empleado</option>
@@ -480,11 +480,11 @@
       <form class="modal-form" id="formReset">
         <input type="hidden" id="resetId" />
         <div>
-          <label>🔒 Nueva contraseña</label>
+          <label for="resetPass">🔒 Nueva contraseña</label>
           <input type="password" id="resetPass" placeholder="Mínimo 6 caracteres" minlength="6" maxlength="255" required />
         </div>
         <div>
-          <label>🔒 Confirmar contraseña</label>
+          <label for="resetConfirmar">🔒 Confirmar contraseña</label>
           <input type="password" id="resetConfirmar" placeholder="Repite la contraseña" minlength="6" maxlength="255" required />
         </div>
         <div id="resetMsg"></div>
@@ -505,19 +505,19 @@
       </div>
       <form class="modal-form" id="formCrear">
         <div>
-          <label>👤 Usuario</label>
+          <label for="crearUsuario">👤 Usuario</label>
           <input type="text" id="crearUsuario" placeholder="Nombre de usuario" minlength="3" maxlength="50" pattern="[A-Za-z0-9_.-]+" title="Solo letras, números, guiones y guiones bajos" required />
         </div>
         <div>
-          <label>🔒 Contraseña</label>
+          <label for="crearPassword">🔒 Contraseña</label>
           <input type="password" id="crearPassword" placeholder="Mínimo 6 caracteres" minlength="6" maxlength="255" required />
         </div>
         <div>
-          <label>🔒 Confirmar contraseña</label>
+          <label for="crearConfirmar">🔒 Confirmar contraseña</label>
           <input type="password" id="crearConfirmar" placeholder="Repite la contraseña" minlength="6" maxlength="255" required />
         </div>
         <div>
-          <label>🏷️ Tipo de cuenta</label>
+          <label for="crearTipo">🏷️ Tipo de cuenta</label>
           <select id="crearTipo">
             <option value="usuario">👤 Usuario</option>
             <option value="empleado">👷 Empleado</option>

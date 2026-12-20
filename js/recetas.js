@@ -206,7 +206,7 @@ async function renombrarReceta(nombreActual) {
 
         if (result.success) {
             alert(`✅ Receta renombrada a "${limpio}"`);
-            mostrarRecetas();
+            await mostrarRecetas();
         } else {
             alert('❌ Error: ' + (result.error || 'No se pudo renombrar'));
         }
@@ -553,7 +553,7 @@ async function guardarInfoProducto() {
         
         if (result.success) {
             cerrarModalInfo();
-            mostrarRecetas();
+            await mostrarRecetas();
         } else {
             alert('❌ Error: ' + (result.error || 'No se pudo guardar'));
         }
@@ -646,7 +646,7 @@ async function guardarReceta(e) {
             document.getElementById('filasRecetaBody').innerHTML = '';
             agregarFilaReceta();
             // Recargar recetas
-            mostrarRecetas();
+            await mostrarRecetas();
         } else {
             alert('❌ Error: ' + (result.error || 'No se pudo guardar'));
         }
@@ -671,7 +671,7 @@ async function eliminarLineaReceta(id) {
         const result = await res.json();
 
         if (result.success) {
-            mostrarRecetas();
+            await mostrarRecetas();
         } else {
             alert('❌ Error: ' + (result.error || 'No se pudo eliminar'));
         }
@@ -696,7 +696,7 @@ async function eliminarReceta(nombreProducto) {
 
         if (result.success) {
             alert(`✅ Receta de "${nombreProducto}" eliminada`);
-            mostrarRecetas();
+            await mostrarRecetas();
         } else {
             alert('❌ Error: ' + (result.error || 'No se pudo eliminar'));
         }
@@ -719,6 +719,6 @@ document.addEventListener('DOMContentLoaded', async function () {
     document.getElementById('buscarReceta').addEventListener('input', filtrarRecetas);
     document.getElementById('filtroStockReceta').addEventListener('change', filtrarRecetas);
 
-    cargarIngredientes();
-    mostrarRecetas();
+    await cargarIngredientes();
+    await mostrarRecetas();
 });

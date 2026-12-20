@@ -7,7 +7,8 @@
 const VERDADERO = /^(1|true|si|sí|yes)$/i;
 
 function leerEntornoMovil(env = process.env) {
-  const apiUrl = String(env.ORDERSYNC_API_URL || "").trim().replace(/\/+$/, "");
+  let apiUrl = String(env.ORDERSYNC_API_URL || "").trim();
+  while (apiUrl.endsWith("/")) apiUrl = apiUrl.slice(0, -1);
   const permiteHttp = VERDADERO.test(String(env.ORDERSYNC_ALLOW_HTTP || "").trim()) || /^http:\/\//i.test(apiUrl);
   return { apiUrl, permiteHttp };
 }

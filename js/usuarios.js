@@ -8,7 +8,7 @@ let usuarioEditando  = null;
 // ================================================
 document.addEventListener("DOMContentLoaded", function () {
   // Solo admin (lo valida el servidor con requiereRol en php/usuarios_api.php)
-  cargarUsuarios();
+  void cargarUsuarios();
 
   // Búsqueda en tiempo real
   document.getElementById("inputBuscar").addEventListener("input", aplicarFiltros);
@@ -253,7 +253,7 @@ function abrirEditar(id) {
 async function guardarEdicion(e) {
   e.preventDefault();
   const solicitante = localStorage.getItem("usuarioActual");
-  const id          = parseInt(document.getElementById("editId").value);
+  const id          = Number.parseInt(document.getElementById("editId").value);
   const nuevoTipo   = document.getElementById("editTipo").value;
 
   const datos = {
@@ -302,7 +302,7 @@ async function guardarEdicion(e) {
 
     mostrarToast("success", "✅ Usuario actualizado correctamente");
     cerrarModal("modalEditar");
-    cargarUsuarios();
+    await cargarUsuarios();
   } catch (err) {
     mostrarMsgModal("editMsg", "error", "❌ Error de conexión");
   }
@@ -329,7 +329,7 @@ function abrirReset(id) {
 async function ejecutarReset(e) {
   e.preventDefault();
   const solicitante  = localStorage.getItem("usuarioActual");
-  const id           = parseInt(document.getElementById("resetId").value);
+  const id           = Number.parseInt(document.getElementById("resetId").value);
   const nueva        = document.getElementById("resetPass").value;
   const confirmar    = document.getElementById("resetConfirmar").value;
 
@@ -405,7 +405,7 @@ async function crearUsuario(e) {
     if (result.success) {
       mostrarToast("success", "✅ Usuario creado correctamente");
       cerrarModal("modalCrear");
-      cargarUsuarios();
+      await cargarUsuarios();
     } else {
       mostrarMsgModal("crearMsg", "error", "❌ " + result.error);
     }
@@ -435,7 +435,7 @@ async function eliminarUsuario(id) {
     if (result.success) {
       mostrarToast("success", "✅ Usuario eliminado");
       cerrarModal("modalEliminar");
-      cargarUsuarios();
+      await cargarUsuarios();
     } else {
       mostrarToast("error", "❌ " + result.error);
       cerrarModal("modalEliminar");

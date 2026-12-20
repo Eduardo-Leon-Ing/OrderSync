@@ -46,7 +46,7 @@ function construirTabs() {
         html += tab("panelHistorial", "📜 Historial",   false);
         tabs.innerHTML = html;
         aPanel("panelGestion");
-        cargarGestion();
+        void cargarGestion();
     } else {
         html  = tab("panelPedido",    "🛵 Pedir",       true);
         html += tab("panelHistorial", "📜 Mis Pedidos", false);
@@ -63,8 +63,8 @@ function cambiarTab(id, btn) {
     aPanel(id);
     document.querySelectorAll(".dom-tab").forEach(b => b.classList.remove("activo"));
     btn.classList.add("activo");
-    if (id === "panelGestion")   cargarGestion();
-    if (id === "panelHistorial") cargarHistorial();
+    if (id === "panelGestion")   void cargarGestion();
+    if (id === "panelHistorial") void cargarHistorial();
 }
 
 function aPanel(id) {
@@ -208,7 +208,7 @@ async function cargarGestion() {
         _pedidos = d.pedidos || [];
         renderStats();
         filtrarTabla();
-        cargarEstadisticas();
+        await cargarEstadisticas();
     } catch(_) { tbody.innerHTML=`<tr><td colspan="10" style="text-align:center;padding:30px;color:#555;">Error de conexión</td></tr>`; }
 }
 
@@ -253,7 +253,7 @@ function filtrarTabla() {
                 ${p.tipo_entrega === "recoger" ? '<span style="color:#eab308;">🏪 Recoger en el local</span>' : `🛵 ${esc(p.direccion)}`}
             </td>
             <td style="max-width:170px;font-size:0.76rem;color:#aaa;">${esc(p.detalle||"—")}</td>
-            <td><strong style="color:var(--accent-gold);">$${parseFloat(p.total||0).toLocaleString("es-CO")}</strong></td>
+            <td><strong style="color:var(--accent-gold);">$${Number.parseFloat(p.total||0).toLocaleString("es-CO")}</strong></td>
             <td style="font-size:0.8rem;">${esc(p.metodo_pago||"—")}</td>
             <td><span class="eb e-${p.estado}">${lEst(p.estado)}</span></td>
             <td style="font-size:0.78rem;color:#aaa;">${esc(p.repartidor||"—")}</td>
@@ -292,9 +292,9 @@ async function verDetalle(id) {
                 ${dr("⏱️ Tiempo de entrega",p.tiempo_entrega_min!=null?`${p.tiempo_entrega_min} min`:"—")}
             </div>
             <p style="font-weight:700;color:var(--accent-gold);margin-bottom:8px;">🛒 Productos</p>
-            ${items.map(i=>`<div class="det-row"><span>${esc(i.producto)} ×${i.cantidad}</span><span>$${parseFloat(i.subtotal).toLocaleString("es-CO")}</span></div>`).join("")}
+            ${items.map(i=>`<div class="det-row"><span>${esc(i.producto)} ×${i.cantidad}</span><span>$${Number.parseFloat(i.subtotal).toLocaleString("es-CO")}</span></div>`).join("")}
             <div class="det-row" style="font-weight:800;color:var(--accent-gold);margin-top:4px;">
-                <span>Total</span><span>$${parseFloat(p.total).toLocaleString("es-CO")}</span>
+                <span>Total</span><span>$${Number.parseFloat(p.total).toLocaleString("es-CO")}</span>
             </div>`;
     } catch(_) { cont.innerHTML='<p style="color:#ef4444;">Error de conexión</p>'; }
 }
@@ -318,12 +318,12 @@ function numeroWhatsApp(p) {
 }
 
 function mensajeConfirmacion(p) {
-    const negocio   = window.SITIO?.nombre || "El Chamo Garfield";
+    const negocio   = window.SITIO?.nombre || "OrderSync";
     const productos = (p.detalle || "").split(" | ").filter(Boolean).map(l => `• ${l}`).join("\n");
     const entrega   = p.tipo_entrega === "recoger" ? "🏪 Recoges en el local" : `🛵 Entrega en: ${p.direccion}`;
     return `¡Hola ${p.cliente}! 👋 Te escribimos de ${negocio} para confirmar tu pedido #${p.id}:\n\n`
          + `${productos}\n\n`
-         + `💰 Total: $${parseFloat(p.total || 0).toLocaleString("es-CO")}\n`
+         + `💰 Total: $${Number.parseFloat(p.total || 0).toLocaleString("es-CO")}\n`
          + `💳 Pago: ${p.metodo_pago || "—"}\n`
          + `${entrega}\n\n`
          + `¿Nos confirmas que todo está correcto? 🙌`;
@@ -349,7 +349,7 @@ function abrirEstado(id) {
     document.getElementById("nuevoEstado").value = p.estado;
     document.getElementById("nuevoRep").value    = p.repartidor||"";
     document.getElementById("eEntrega").textContent = p.tipo_entrega === "recoger" ? "🏪 Recoge en el local" : `📍 ${p.direccion}`;
-    document.getElementById("eMsg").innerHTML = "";
+    document.getElementById("estadoMsg").innerHTML = "";
     oModal("mEstado");
 }
 
@@ -357,10 +357,10 @@ async function guardarEstado() {
     const estado = document.getElementById("nuevoEstado").value;
     const rep    = document.getElementById("nuevoRep").value.trim();
     const p      = _pedidos.find(x => x.id == _estadoId);
-    if (!ESTADOS_VALIDOS.includes(estado)) { mMsg("eMsg","error","❌ Estado no válido"); return; }
-    if (rep && !esNombreValido(rep)) { mMsg("eMsg","error","❌ El nombre del repartidor debe tener entre 3 y 150 letras"); return; }
+    if (!ESTADOS_VALIDOS.includes(estado)) { mMsg("estadoMsg","error","❌ Estado no válido"); return; }
+    if (rep && !esNombreValido(rep)) { mMsg("estadoMsg","error","❌ El nombre del repartidor debe tener entre 3 y 150 letras"); return; }
     if (estado === "camino" && p?.tipo_entrega !== "recoger" && !rep) {
-        mMsg("eMsg","error","🏍️ Indica el repartidor para enviar el pedido");
+        mMsg("estadoMsg","error","🏍️ Indica el repartidor para enviar el pedido");
         document.getElementById("nuevoRep").focus();
         return;
     }
@@ -368,10 +368,10 @@ async function guardarEstado() {
         // Estado y repartidor van juntos: aquí es donde se asigna el repartidor
         const r = await fetch(`${API}?action=estado`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:_estadoId,estado,repartidor:rep})});
         const d = await r.json();
-        if (!d.success) { mMsg("eMsg","error","❌ "+esc(d.error)); return; }
+        if (!d.success) { mMsg("estadoMsg","error","❌ "+esc(d.error)); return; }
         toast("success","✅ Pedido actualizado");
         cModal("mEstado"); cargarGestion();
-    } catch(_) { mMsg("eMsg","error","❌ Error de conexión"); }
+    } catch(_) { mMsg("estadoMsg","error","❌ Error de conexión"); }
 }
 
 // ══════════════════════════════════════════════════════
@@ -395,7 +395,7 @@ function abrirEditar(id) {
 async function guardarEdicion(e) {
     e.preventDefault();
     const datos = {
-        id:          parseInt(document.getElementById("eEditId").value),
+        id:          Number.parseInt(document.getElementById("eEditId").value),
         cliente:     document.getElementById("e_cli").value.trim(),
         telefono:    document.getElementById("e_tel").value.trim(),
         direccion:   document.getElementById("e_dir").value.trim(),
@@ -414,7 +414,7 @@ async function guardarEdicion(e) {
     try {
         const r = await fetch(`${API}?action=editar`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(datos)});
         const d = await r.json();
-        if (d.success) { toast("success","✅ Pedido actualizado"); cModal("mEditar"); cargarGestion(); }
+        if (d.success) { toast("success","✅ Pedido actualizado"); cModal("mEditar"); await cargarGestion(); }
         else mMsg("eMsg","error","❌ "+d.error);
     } catch(_) { mMsg("eMsg","error","❌ Error de conexión"); }
 }
@@ -432,7 +432,7 @@ async function eliminarPedido(id) {
     try {
         const r = await fetch(`${API}?id=${id}`,{method:"DELETE"});
         const d = await r.json();
-        if (d.success) { toast("success","✅ Pedido eliminado"); cModal("mEliminar"); cargarGestion(); }
+        if (d.success) { toast("success","✅ Pedido eliminado"); cModal("mEliminar"); await cargarGestion(); }
         else toast("error","❌ "+d.error);
     } catch(_) { toast("error","❌ Error de conexión"); }
 }
@@ -460,7 +460,7 @@ async function cargarHistorial() {
             <div class="hist-card">
                 <div class="hist-head">
                     <span class="hist-id">Pedido #${p.id} — ${esc(p.cliente)}</span>
-                    <span class="hist-tot">$${parseFloat(p.total||0).toLocaleString("es-CO")}</span>
+                    <span class="hist-tot">$${Number.parseFloat(p.total||0).toLocaleString("es-CO")}</span>
                 </div>
                 <div class="hist-meta">
                     <span class="eb e-${p.estado}">${lEst(p.estado)}</span>

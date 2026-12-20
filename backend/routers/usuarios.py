@@ -26,7 +26,7 @@ from backend.security import (
 router = APIRouter(dependencies=[Depends(verificar_csrf)])
 
 TIPOS_VALIDOS = {"usuario", "empleado", "admin"}
-EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s.]+\.[^@\s]+$")
 USUARIO_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
 
 

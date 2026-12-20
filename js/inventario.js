@@ -275,7 +275,7 @@ async function guardarInventario(e) {
         if (result.success || result.mensaje) {
             alert(editId !== '-1' ? '✅ Ingrediente actualizado' : '✅ Ingrediente agregado');
             cancelarEdicion();
-            mostrarInventario();
+            await mostrarInventario();
         } else {
             alert('❌ Error: ' + (result.error || 'No se pudo guardar'));
         }
@@ -301,7 +301,7 @@ async function eliminarIngrediente(id) {
 
         if (result.success || result.mensaje) {
             alert('✅ Ingrediente eliminado');
-            mostrarInventario();
+            await mostrarInventario();
         } else {
             alert('❌ Error: ' + (result.error || 'No se pudo eliminar'));
         }
@@ -333,7 +333,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             .addEventListener('submit', guardarInventario);
     }
 
-    mostrarInventario();
+    void mostrarInventario();
 
     document.getElementById('buscarInv')
         .addEventListener('input', filtrarInventario);

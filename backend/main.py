@@ -53,13 +53,6 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title="OrderSync API", version="2.1.0", lifespan=lifespan)
 
 _cors_origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=_cors_origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 app.add_middleware(
     SessionMiddleware,
@@ -67,6 +60,14 @@ app.add_middleware(
     session_cookie=settings.session_cookie_name,
     same_site="lax",
     https_only=settings.https,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 

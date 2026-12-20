@@ -138,12 +138,12 @@
           <div class="admin-form">
             <h2 style="margin-bottom:18px;">📍 Datos de entrega</h2>
             <form class="df" id="formPedido">
-              <div><label>👤 Nombre de quien recibe</label><input type="text" id="p_cliente" placeholder="Nombre completo" minlength="3" maxlength="150" pattern="[A-Za-zÀ-ÖØ-öø-ÿ\s'.-]+" title="Solo letras y espacios, entre 3 y 150 caracteres" required /></div>
-              <div><label>📞 Teléfono</label><input type="tel" id="p_tel" placeholder="Número de contacto" pattern="[0-9]{7,10}" title="Entre 7 y 10 dígitos" /></div>
-              <div><label>📍 Dirección</label><input type="text" id="p_dir" placeholder="Dirección completa" minlength="5" maxlength="255" required /></div>
-              <div><label>🗺️ Referencia</label><input type="text" id="p_ref" placeholder="Punto de referencia" maxlength="255" /></div>
+              <div><label for="p_cliente">👤 Nombre de quien recibe</label><input type="text" id="p_cliente" placeholder="Nombre completo" minlength="3" maxlength="150" pattern="[A-Za-zÀ-ÖØ-öø-ÿ\s'.-]+" title="Solo letras y espacios, entre 3 y 150 caracteres" required /></div>
+              <div><label for="p_tel">📞 Teléfono</label><input type="tel" id="p_tel" placeholder="Número de contacto" pattern="[0-9]{7,10}" title="Entre 7 y 10 dígitos" /></div>
+              <div><label for="p_dir">📍 Dirección</label><input type="text" id="p_dir" placeholder="Dirección completa" minlength="5" maxlength="255" required /></div>
+              <div><label for="p_ref">🗺️ Referencia</label><input type="text" id="p_ref" placeholder="Punto de referencia" maxlength="255" /></div>
               <div>
-                <label>💳 Método de pago</label>
+                <label for="p_metodo">💳 Método de pago</label>
                 <select id="p_metodo">
                   <option value="efectivo">💵 Efectivo</option>
                   <option value="transferencia">🏦 Transferencia</option>
@@ -152,7 +152,7 @@
                   <option value="daviplata">📱 Daviplata</option>
                 </select>
               </div>
-              <div><label>💬 Observaciones</label><textarea id="p_obs" rows="3" maxlength="500" placeholder="Alguna indicación especial..."></textarea></div>
+              <div><label for="p_obs">💬 Observaciones</label><textarea id="p_obs" rows="3" maxlength="500" placeholder="Alguna indicación especial..."></textarea></div>
               <div id="pedidoMsg"></div>
               <button type="submit" class="btn-dom btn-pri">🛵 Confirmar Pedido</button>
             </form>
@@ -172,14 +172,14 @@
           <div class="dom-stat"><div class="dom-stat-n" style="color:#22c55e;" id="stCump">—</div><div class="dom-stat-l">📈 Cumplimiento</div></div>
         </div>
         <div class="dom-filtros">
-          <select id="filtrEstado" onchange="cargarGestion()">
+          <select id="filtrEstado" aria-label="Filtrar pedidos por estado" onchange="cargarGestion()">
             <option value="">Todos los estados</option>
             <option value="preparacion">🍳 Preparación</option>
             <option value="camino">🛵 En camino</option>
             <option value="entregado">✅ Entregados</option>
             <option value="cancelado">❌ Cancelados</option>
           </select>
-          <input type="text" id="filtrBuscar" placeholder="Buscar cliente…" oninput="filtrarTabla()" style="min-width:170px;" />
+          <input type="text" id="filtrBuscar" aria-label="Buscar pedido por cliente" placeholder="Buscar cliente…" oninput="filtrarTabla()" style="min-width:170px;" />
           <span class="dom-cnt" id="gCnt"></span>
         </div>
         <div class="dom-tw">
@@ -214,7 +214,7 @@
       <p style="color:#888;font-size:0.84rem;margin-bottom:6px;">Pedido <strong id="eId" style="color:var(--accent-gold);"></strong> — <span id="eCli"></span></p>
       <p style="color:#666;font-size:0.78rem;margin-bottom:14px;" id="eEntrega"></p>
       <div class="df">
-        <div><label>Estado</label>
+        <div><label for="nuevoEstado">Estado</label>
           <select id="nuevoEstado">
             <option value="preparacion">🍳 En preparación</option>
             <option value="camino">🛵 En camino</option>
@@ -222,8 +222,8 @@
             <option value="cancelado">❌ Cancelado</option>
           </select>
         </div>
-        <div><label>🏍️ Repartidor</label><input type="text" id="nuevoRep" placeholder="Nombre del repartidor" minlength="3" maxlength="150" pattern="[A-Za-zÀ-ÖØ-öø-ÿ\s'.-]+" title="Solo letras y espacios, entre 3 y 150 caracteres" /></div>
-        <div id="eMsg"></div>
+        <div><label for="nuevoRep">🏍️ Repartidor</label><input type="text" id="nuevoRep" placeholder="Nombre del repartidor" minlength="3" maxlength="150" pattern="[A-Za-zÀ-ÖØ-öø-ÿ\s'.-]+" title="Solo letras y espacios, entre 3 y 150 caracteres" /></div>
+        <div id="estadoMsg"></div>
       </div>
       <p style="color:#555;font-size:0.75rem;margin:10px 0 0;">Al pasar a "En camino" se pide el repartidor y se registra la hora de salida (para medir el tiempo de entrega).</p>
       <div style="display:flex;gap:10px;margin-top:14px;">
@@ -240,27 +240,27 @@
       <form class="df" id="formEditar">
         <input type="hidden" id="eEditId" />
         <div class="df-row2">
-          <div><label>👤 Cliente</label><input type="text" id="e_cli" minlength="3" maxlength="150" pattern="[A-Za-zÀ-ÖØ-öø-ÿ\s'.-]+" title="Solo letras y espacios, entre 3 y 150 caracteres" required /></div>
-          <div><label>📞 Teléfono</label><input type="tel" id="e_tel" pattern="[0-9]{7,10}" title="Entre 7 y 10 dígitos" /></div>
+          <div><label for="e_cli">👤 Cliente</label><input type="text" id="e_cli" minlength="3" maxlength="150" pattern="[A-Za-zÀ-ÖØ-öø-ÿ\s'.-]+" title="Solo letras y espacios, entre 3 y 150 caracteres" required /></div>
+          <div><label for="e_tel">📞 Teléfono</label><input type="tel" id="e_tel" pattern="[0-9]{7,10}" title="Entre 7 y 10 dígitos" /></div>
         </div>
-        <div><label>📍 Dirección</label><input type="text" id="e_dir" minlength="5" maxlength="255" required /></div>
-        <div><label>🗺️ Referencia</label><input type="text" id="e_ref" maxlength="255" /></div>
+        <div><label for="e_dir">📍 Dirección</label><input type="text" id="e_dir" minlength="5" maxlength="255" required /></div>
+        <div><label for="e_ref">🗺️ Referencia</label><input type="text" id="e_ref" maxlength="255" /></div>
         <div class="df-row2">
-          <div><label>💳 Método</label>
+          <div><label for="e_met">💳 Método</label>
             <select id="e_met">
               <option value="efectivo">💵 Efectivo</option><option value="transferencia">🏦 Transferencia</option>
               <option value="tarjeta">💳 Tarjeta</option><option value="nequi">📱 Nequi</option><option value="daviplata">📱 Daviplata</option>
             </select>
           </div>
-          <div><label>📊 Estado</label>
+          <div><label for="e_est">📊 Estado</label>
             <select id="e_est">
               <option value="preparacion">🍳 Preparación</option><option value="camino">🛵 En camino</option>
               <option value="entregado">✅ Entregado</option><option value="cancelado">❌ Cancelado</option>
             </select>
           </div>
         </div>
-        <div><label>🏍️ Repartidor</label><input type="text" id="e_rep" maxlength="150" pattern="[A-Za-zÀ-ÖØ-öø-ÿ\s'.-]*" title="Solo letras y espacios" /></div>
-        <div><label>💬 Observaciones</label><textarea id="e_obs" rows="2" maxlength="500"></textarea></div>
+        <div><label for="e_rep">🏍️ Repartidor</label><input type="text" id="e_rep" maxlength="150" pattern="[A-Za-zÀ-ÖØ-öø-ÿ\s'.-]*" title="Solo letras y espacios" /></div>
+        <div><label for="e_obs">💬 Observaciones</label><textarea id="e_obs" rows="2" maxlength="500"></textarea></div>
         <div id="eMsg"></div>
         <div style="display:flex;gap:10px;">
           <button type="submit" class="btn-dom btn-pri" style="flex:1;">💾 Guardar</button>

@@ -199,7 +199,7 @@
           <div class="pc-card">
             <div class="pc-avatar-wrap">
               <div class="pc-avatar" id="pcAvatar">?</div>
-              <input type="file" id="inpFoto" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;">
+              <input type="file" id="inpFoto" aria-label="Subir foto de perfil" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;">
               <button type="button" class="btn-cambiar-foto" onclick="document.getElementById('inpFoto').click()">📷 Cambiar foto</button>
               <div id="msgFoto" style="margin-top:8px;"></div>
               <div class="pc-name" id="pcNombre">Cargando...</div>
@@ -258,23 +258,23 @@
             <p class="pc-section-title">✏️ Editar Información</p>
             <form class="pc-form" id="formDatos">
               <div>
-                <label>👤 Usuario</label>
+                <label for="inpUsuario">👤 Usuario</label>
                 <input type="text" id="inpUsuario" readonly />
               </div>
               <div>
-                <label>📛 Nombre completo</label>
+                <label for="inpNombre">📛 Nombre completo</label>
                 <input type="text" id="inpNombre" placeholder="Tu nombre completo" minlength="3" maxlength="150" pattern="[A-Za-zÀ-ÖØ-öø-ÿ\s'.-]+" title="Solo letras, espacios y caracteres especiales básicos" />
               </div>
               <div>
-                <label>📧 Correo electrónico</label>
+                <label for="inpCorreo">📧 Correo electrónico</label>
                 <input type="email" id="inpCorreo" placeholder="correo@ejemplo.com" maxlength="150" />
               </div>
               <div>
-                <label>📞 Teléfono</label>
+                <label for="inpTelefono">📞 Teléfono</label>
                 <input type="tel" id="inpTelefono" placeholder="Número de contacto" pattern="[0-9]{7,10}" title="Debe contener entre 7 y 10 dígitos" />
               </div>
               <div>
-                <label>📍 Dirección</label>
+                <label for="inpDireccion">📍 Dirección</label>
                 <input type="text" id="inpDireccion" placeholder="Tu dirección" minlength="5" maxlength="255" />
               </div>
               <div id="msgDatos"></div>
@@ -287,15 +287,15 @@
             <p class="pc-section-title">🔑 Cambiar Contraseña</p>
             <form class="pc-form" id="formPassword">
               <div>
-                <label>🔒 Contraseña actual</label>
+                <label for="inpPassActual">🔒 Contraseña actual</label>
                 <input type="password" id="inpPassActual" placeholder="Contraseña actual" minlength="6" maxlength="255" required />
               </div>
               <div>
-                <label>🔒 Nueva contraseña</label>
+                <label for="inpPassNueva">🔒 Nueva contraseña</label>
                 <input type="password" id="inpPassNueva" placeholder="Mínimo 6 caracteres" minlength="6" maxlength="255" required />
               </div>
               <div>
-                <label>🔒 Confirmar nueva contraseña</label>
+                <label for="inpPassConfirmar">🔒 Confirmar nueva contraseña</label>
                 <input type="password" id="inpPassConfirmar" placeholder="Repite la nueva contraseña" minlength="6" maxlength="255" required />
               </div>
               <div id="msgPassword"></div>
@@ -317,19 +317,19 @@
       </div>
       <form class="pc-form" id="formEditarPedido">
         <div>
-          <label>📞 Teléfono</label>
+          <label for="epTel">📞 Teléfono</label>
           <input type="tel" id="epTel" pattern="[0-9]{7,10}" title="Entre 7 y 10 dígitos" />
         </div>
         <div>
-          <label>📍 Dirección</label>
+          <label for="epDir">📍 Dirección</label>
           <input type="text" id="epDir" minlength="5" maxlength="255" required />
         </div>
         <div>
-          <label>🗺️ Referencia</label>
+          <label for="epRef">🗺️ Referencia</label>
           <input type="text" id="epRef" maxlength="255" />
         </div>
         <div>
-          <label>💬 Observaciones</label>
+          <label for="epObs">💬 Observaciones</label>
           <input type="text" id="epObs" maxlength="500" />
         </div>
         <div id="msgEditarPedido"></div>
@@ -445,11 +445,11 @@
             <div class="pedido-card">
               <div class="pedido-head">
                 <span class="pedido-producto">${esc(c.producto)}</span>
-                <span class="pedido-total">$${parseFloat(c.total).toLocaleString("es-CO")}</span>
+                <span class="pedido-total">$${Number.parseFloat(c.total).toLocaleString("es-CO")}</span>
               </div>
               <div class="pedido-meta">
                 <span>🔢 ${c.cantidad} unid.</span>
-                <span>💵 $${parseFloat(c.precio_unitario).toLocaleString("es-CO")} c/u</span>
+                <span>💵 $${Number.parseFloat(c.precio_unitario).toLocaleString("es-CO")} c/u</span>
                 ${c.tipo_venta  ? `<span class="${tipoTag}">📦 ${c.tipo_venta}</span>`  : ""}
                 ${c.metodo_pago ? `<span class="${metodoTag}">💳 ${c.metodo_pago}</span>` : ""}
                 <span>🗓️ ${c.fecha_formato}</span>
@@ -586,7 +586,7 @@
           <div class="pedido-card">
             <div class="pedido-head">
               <span class="pedido-producto">Pedido #${p.id}</span>
-              <span class="pedido-total">$${parseFloat(p.total||0).toLocaleString("es-CO")}</span>
+              <span class="pedido-total">$${Number.parseFloat(p.total||0).toLocaleString("es-CO")}</span>
             </div>
             <div class="pedido-meta">
               <span class="eb e-${p.estado}">${lEst(p.estado)}</span>
@@ -631,7 +631,7 @@
 
     async function guardarEdicionPedido(e) {
       e.preventDefault();
-      const id = parseInt(document.getElementById("formEditarPedido").dataset.id);
+      const id = Number.parseInt(document.getElementById("formEditarPedido").dataset.id);
       const payload = {
         id, id_usuario: _idUsr,
         telefono:      document.getElementById("epTel").value.trim(),

@@ -42,7 +42,7 @@ jobs:
           java-version: "17"
 
       - name: Install npm dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Build web bundle
         run: |
@@ -54,9 +54,9 @@ jobs:
       - name: Create Android project, plugins and icons
         run: |
           if [ ! -d android ]; then
-            npx cap add android
+            ./node_modules/.bin/cap add android
           fi
-          npx cap sync android
+          ./node_modules/.bin/cap sync android
           npm run mobile:icons
 
       - name: Set app version

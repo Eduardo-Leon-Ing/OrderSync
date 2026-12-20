@@ -236,7 +236,7 @@ function editarVenta(id) {
     document.getElementById('observacionesVenta').value = venta.observaciones;
 
     // Recargar el select de productos y preseleccionar el de esta venta
-    cargarProductos(venta.producto);
+    void cargarProductos(venta.producto);
 
     document.getElementById('formTituloVenta').textContent        = '✏️ Editar Venta';
     document.getElementById('submitButtonVenta').textContent      = '💾 Guardar Cambios';
@@ -265,7 +265,7 @@ async function eliminarVenta(id) {
     try {
         await fetch(`${API}?id=${id}`, { method: 'DELETE' });
         alert('✅ Venta eliminada');
-        mostrarVentas();
+        await mostrarVentas();
     } catch(error) {
         alert('❌ Error eliminando venta');
     }
@@ -352,14 +352,14 @@ async function aplicarFiltros() {
     }
     if (filtroTipo) data = data.filter(v => v.tipo_venta === filtroTipo);
 
-    mostrarVentas(data);
+    void mostrarVentas(data);
 }
 
 function limpiarFiltros() {
     document.getElementById('filtroFechaDesde').value = '';
     document.getElementById('filtroFechaHasta').value = '';
     document.getElementById('filtroTipo').value       = '';
-    mostrarVentas();
+    void mostrarVentas();
 }
 
 // ===============================
@@ -382,10 +382,10 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('precioUnitario').addEventListener('input', calcularTotal);
 
     // Cargar productos desde recetas
-    cargarProductos();
+    void cargarProductos();
 
     // Cargar clientes para datalist
-    cargarClientes();
+    void cargarClientes();
 
     // Botón cancelar edición
     document.getElementById('cancelEditButtonVenta')
@@ -432,7 +432,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 // El servidor descuenta el stock de la receta al registrar la venta
                 alert(editId !== '-1' ? '✅ Venta actualizada' : '✅ Venta registrada');
                 cancelarEdicionVenta();
-                mostrarVentas();
+                await mostrarVentas();
             } else {
                 alert('❌ Error: ' + (result.error || 'Error desconocido'));
             }
@@ -442,5 +442,5 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    mostrarVentas();
+    void mostrarVentas();
 });

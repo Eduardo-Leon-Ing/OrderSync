@@ -13,7 +13,7 @@ const $ = id => document.getElementById(id);
 function escHtml(s) {
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
-const pesos = n => '$' + (parseFloat(n) || 0).toLocaleString('es-CO');
+const pesos = n => '$' + (Number.parseFloat(n) || 0).toLocaleString('es-CO');
 
 function aviso(contenedor, tipo, texto) {
     contenedor.innerHTML = texto ? `<div class="beb-aviso ${tipo}">${escHtml(texto)}</div>` : '';
@@ -70,7 +70,7 @@ function mostrarBebidas() {
                 <div class="beb-detalles">
                     <span class="beb-stock">${est.texto}</span>
                     ${b.descripcion ? `<span>📝 ${escHtml(b.descripcion)}</span>` : ''}
-                    ${parseFloat(b.costo) > 0 ? `<span>🏷️ Costo ${pesos(b.costo)}</span>` : ''}
+                    ${Number.parseFloat(b.costo) > 0 ? `<span>🏷️ Costo ${pesos(b.costo)}</span>` : ''}
                     ${b.proveedor ? `<span>🏢 ${escHtml(b.proveedor)}</span>` : ''}
                     ${b.fecha_caducidad ? `<span>📅 Vence ${escHtml(b.fecha_caducidad)}</span>` : ''}
                 </div>
@@ -95,7 +95,7 @@ $('bebLista')?.addEventListener('submit', async e => {
     e.preventDefault();
     const item = form.closest('.beb-item');
     const msg = item.querySelector('.beb-msg');
-    const cantidad = parseInt(form.querySelector('input').value, 10);
+    const cantidad = Number.parseInt(form.querySelector('input').value, 10);
     if (!cantidad || cantidad < 1) {
         msg.className = 'beb-msg error'; msg.textContent = 'Escribe cuántas unidades llegaron';
         return;
@@ -153,9 +153,9 @@ function editarBebida(b) {
     $('bebId').value = b.id;
     $('bebNombre').value = b.nombre_producto;
     $('bebDescripcion').value = b.descripcion || '';
-    $('bebPrecio').value = parseFloat(b.precio) || '';
+    $('bebPrecio').value = Number.parseFloat(b.precio) || '';
     $('bebStock').value = b.stock;
-    $('bebCosto').value = parseFloat(b.costo) || '';
+    $('bebCosto').value = Number.parseFloat(b.costo) || '';
     $('bebProveedor').value = b.proveedor || '';
     $('bebCaducidad').value = b.fecha_caducidad || '';
     $('bebImagen').value = '';

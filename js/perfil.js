@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", async function() {
     const usuario = sesion.usuario;
     const tipo    = sesion.tipo;
 
-    cargarPerfil(usuario, tipo);
+    await cargarPerfil(usuario, tipo);
 
     // Formulario perfil
     document.getElementById("perfilForm").addEventListener("submit", async function(e) {
@@ -146,4 +146,4 @@ function mostrarMsg(id, tipo, texto) {
     const el = document.getElementById(id);
     el.innerHTML = `<div class="msg ${tipo}">${texto}</div>`;
     setTimeout(() => { el.innerHTML = ""; }, 4000);
-}
+}
