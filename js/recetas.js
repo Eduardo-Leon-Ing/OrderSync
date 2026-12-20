@@ -71,7 +71,7 @@ function convertirUnidad(cantidad, desde, hacia) {
 // Stock del inventario expresado en la unidad de la receta
 function stockDisponibleEnUnidadReceta(ing) {
     const stock      = Number.parseFloat(ing.stock_actual);
-    const stockValid = isFinite(stock) ? stock : 0;
+    const stockValid = Number.isFinite(stock) ? stock : 0;
     const convertido = convertirUnidad(stockValid, ing.unidad, ing.unidad_medida);
     return convertido === null ? stockValid : convertido;
 }
@@ -79,7 +79,7 @@ function stockDisponibleEnUnidadReceta(ing) {
 // ¿Alcanza el stock para preparar la receta? (con conversión de unidades)
 function tieneStockSuficiente(ing) {
     const requerido = Number.parseFloat(ing.cantidad_receta);
-    if (!isFinite(requerido)) return true; // sin cantidad definida no bloquea
+    if (!Number.isFinite(requerido)) return true; // sin cantidad definida no bloquea
     return stockDisponibleEnUnidadReceta(ing) >= requerido;
 }
 
