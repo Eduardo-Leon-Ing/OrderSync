@@ -23,7 +23,7 @@ function validarDatosCartera(datos) {
     }
 
     // Validar monto
-    if (isNaN(datos.monto) || datos.monto <= 0) {
+    if (Number.isNaN(Number(datos.monto)) || datos.monto <= 0) {
         errores.push("💰 El monto debe ser un número mayor a 0");
     } else if (datos.monto > 99999999) {
         errores.push("💰 El monto no puede superar $99,999,999");
@@ -161,7 +161,7 @@ function mostrarCartera(datos = cartera) {
                 <div class="inventario-info">
                     <strong>${venta.cliente}</strong>
                     <span style="color:#22c55e; font-weight:bold;">
-                        $${parseFloat(venta.monto_total).toFixed(2)}
+                        $${Number.parseFloat(venta.monto_total).toFixed(2)}
                     </span>
                 </div>
                 <div class="inventario-detalles">
@@ -173,7 +173,7 @@ function mostrarCartera(datos = cartera) {
                 </div>
                 <div class="inventario-acciones">
                     <button class="btn-editar"
-                        onclick="abrirModalWSP('${cl}', '${mp}', '${venta.fecha_grupo || ''}', '${venta.fecha_formato}', ${parseFloat(venta.monto_total).toFixed(2)}, '${venta.productos.replace(/'/g,"\\'")}')">
+                        onclick="abrirModalWSP('${cl}', '${mp}', '${venta.fecha_grupo || ''}', '${venta.fecha_formato}', ${Number.parseFloat(venta.monto_total).toFixed(2)}, '${venta.productos.replace(/'/g,"\\'")}')">
                         ✏️ Editar
                     </button>
                     <button class="btn-eliminar"
@@ -208,7 +208,7 @@ function mostrarCartera(datos = cartera) {
                 <div class="inventario-info">
                     <strong>${item.cliente}</strong>
                     <span style="color:${color}; font-weight:bold;">
-                        $${parseFloat(item.monto).toFixed(2)}
+                        $${Number.parseFloat(item.monto).toFixed(2)}
                     </span>
                 </div>
                 <div class="inventario-detalles">
@@ -241,7 +241,7 @@ document.getElementById("carteraForm").addEventListener("submit", async function
 
     const datos = {
         cliente:          document.getElementById("clienteCartera").value.trim(),
-        monto:            parseFloat(document.getElementById("monto").value),
+        monto:            Number.parseFloat(document.getElementById("monto").value),
         fecha_vencimiento:document.getElementById("fechaVencimiento").value,
         estado:           document.getElementById("estado").value,
         tipo_deuda:       document.getElementById("tipoDeuda").value,
@@ -250,7 +250,7 @@ document.getElementById("carteraForm").addEventListener("submit", async function
         observaciones:    document.getElementById("observacionesCartera").value.trim()
     };
 
-    if (isNaN(datos.monto)) { alert("Ingrese un monto válido"); return; }
+    if (Number.isNaN(Number(datos.monto))) { alert("Ingrese un monto válido"); return; }
 
     const editId = document.getElementById("editIndexCartera").value;
 
@@ -339,16 +339,16 @@ function actualizarEstadisticas(){
 
     // Cuentas manuales
     cartera.forEach(item => {
-        total += parseFloat(item.monto);
+        total += Number.parseFloat(item.monto);
         if(item.estado === "pendiente") pendientes++;
         if(item.estado === "vencido")   vencidos++;
-        if(item.estado === "pagado")    pagadosHoy += parseFloat(item.monto);
+        if(item.estado === "pagado")    pagadosHoy += Number.parseFloat(item.monto);
     });
 
     // Ventas (pedidos pagados por WhatsApp)
     if (ventasEnCartera) {
         ventasEnCartera.forEach(v => {
-            pagadosHoy += parseFloat(v.monto_total);
+            pagadosHoy += Number.parseFloat(v.monto_total);
         });
     }
 
@@ -479,7 +479,7 @@ function abrirModalWSP(cliente, metodo_pago, fecha_grupo, fecha_formato, monto, 
     // Rellenar datos actuales
     document.getElementById("wspProductos").textContent  = productos;
     document.getElementById("wspFecha").textContent      = fecha_formato;
-    document.getElementById("wspMonto").textContent      = parseFloat(monto).toFixed(2);
+    document.getElementById("wspMonto").textContent      = Number.parseFloat(monto).toFixed(2);
     document.getElementById("wspCliente").value          = cliente;
     document.getElementById("wspMetodoPago").value       = metodo_pago;
     document.getElementById("wspObservaciones").value    = "";

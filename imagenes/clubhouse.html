@@ -48,7 +48,7 @@
 
         <!-- ICONO DEL CARRITO -->
         <li>
-          <div class="carrito-icon" onclick="mostrarCarrito()">
+          <div aria-label="Abrir carrito" role="button" tabindex="0" onkeydown="if(event.key === &quot;Enter&quot; || event.key === &quot; &quot;) { event.preventDefault(); this.click(); }" class="carrito-icon" onclick="mostrarCarrito()">
             🛒
             <div id="carritoBadge" class="carrito-badge" style="display: none;">0</div>
           </div>
@@ -176,7 +176,7 @@
 
         grid.innerHTML = ''; // reemplaza las estáticas solo si hay datos en la BD
         data.forEach(p => {
-          const precio = parseFloat(p.precio) || 0;
+          const precio = Number.parseFloat(p.precio) || 0;
           const img    = p.imagen_url || imagenPorDefecto;
           const desc   = p.descripcion || '';
           grid.innerHTML += `

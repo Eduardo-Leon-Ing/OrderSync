@@ -70,7 +70,7 @@ function convertirUnidad(cantidad, desde, hacia) {
 
 // Stock del inventario expresado en la unidad de la receta
 function stockDisponibleEnUnidadReceta(ing) {
-    const stock      = parseFloat(ing.stock_actual);
+    const stock      = Number.parseFloat(ing.stock_actual);
     const stockValid = isFinite(stock) ? stock : 0;
     const convertido = convertirUnidad(stockValid, ing.unidad, ing.unidad_medida);
     return convertido === null ? stockValid : convertido;
@@ -78,7 +78,7 @@ function stockDisponibleEnUnidadReceta(ing) {
 
 // ¿Alcanza el stock para preparar la receta? (con conversión de unidades)
 function tieneStockSuficiente(ing) {
-    const requerido = parseFloat(ing.cantidad_receta);
+    const requerido = Number.parseFloat(ing.cantidad_receta);
     if (!isFinite(requerido)) return true; // sin cantidad definida no bloquea
     return stockDisponibleEnUnidadReceta(ing) >= requerido;
 }
@@ -122,7 +122,7 @@ function opcionesIngredientesHTML() {
     let html = '<option value="">Seleccionar ingrediente...</option>';
     ingredientesInventario.forEach(ing => {
         html += `<option value="${ing.id}" data-nombre="${ing.nombre.replace(/"/g,'&quot;')}">
-                    ${ing.nombre} (${ing.unidad}) — Stock: ${parseFloat(ing.cantidad).toFixed(2)}
+                    ${ing.nombre} (${ing.unidad}) — Stock: ${Number.parseFloat(ing.cantidad).toFixed(2)}
                  </option>`;
     });
     return html;
@@ -287,16 +287,16 @@ function renderRecetas(recetasAMostrar) {
 
             let filasIng = '';
             const sinStockSuficiente = receta.ingredientes.some(
-                ing => parseFloat(ing.stock_actual) < parseFloat(ing.cantidad_receta)
+                ing => Number.parseFloat(ing.stock_actual) < Number.parseFloat(ing.cantidad_receta)
             );
             receta.ingredientes.forEach(ing => {
                 const unidadLinea = ing.unidad_medida ? etiquetaUnidadMedida(ing.unidad_medida) : ing.unidad;
                 filasIng += `
                 <tr>
                     <td>${ing.ingrediente_nombre}</td>
-                    <td>${parseFloat(ing.cantidad_receta).toFixed(3)} ${unidadLinea}</td>
-                    <td class="${parseFloat(ing.stock_actual) <= 0 ? 'sin-stock' : 'con-stock'}">
-                        ${parseFloat(ing.stock_actual).toFixed(2)} ${ing.unidad}
+                    <td>${Number.parseFloat(ing.cantidad_receta).toFixed(3)} ${unidadLinea}</td>
+                    <td class="${Number.parseFloat(ing.stock_actual) <= 0 ? 'sin-stock' : 'con-stock'}">
+                        ${Number.parseFloat(ing.stock_actual).toFixed(2)} ${ing.unidad}
                     </td>
                     <td>
                         <button class="btn-eliminar" onclick="eliminarLineaReceta(${ing.id})">
@@ -508,7 +508,7 @@ async function guardarInfoProducto() {
     const producto       = modal.dataset.producto;
     const nombre_mostrar = document.getElementById('modalNombreMostrar').value.trim();
     const descripcion    = document.getElementById('modalDescripcion').value.trim();
-    const precio         = parseFloat(document.getElementById('modalPrecio').value) || 0;
+    const precio         = Number.parseFloat(document.getElementById('modalPrecio').value) || 0;
     const categoria      = document.getElementById('modalCategoria').value;
     const imagenFile     = document.getElementById('modalImagenFile').files[0];
     const imagenUrl      = document.getElementById('modalImagenUrl').value.trim();
@@ -592,8 +592,8 @@ async function guardarReceta(e) {
             unidad_value: selectUnidad?.value
         });
 
-        const ingrediente_id = parseInt(select.value);
-        const cantidad        = parseFloat(inputCantidad.value);
+        const ingrediente_id = Number.parseInt(select.value);
+        const cantidad        = Number.parseFloat(inputCantidad.value);
         const unidad_medida   = selectUnidad.value;
 
         // Fila totalmente vacía: se ignora sin avisar (es normal dejar filas de sobra)
@@ -602,7 +602,7 @@ async function guardarReceta(e) {
             return;
         }
 
-        if (!ingrediente_id || isNaN(cantidad) || cantidad <= 0 || !unidad_medida) {
+        if (!ingrediente_id || Number.isNaN(Number(cantidad)) || cantidad <= 0 || !unidad_medida) {
             console.log(`  ➜ Fila ${index + 1} está incompleta`);
             filasIncompletas++;
             return;

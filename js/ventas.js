@@ -30,21 +30,21 @@ function validarDatosVenta(datos) {
     }
 
     // Validar cantidad
-    if (isNaN(datos.cantidad) || datos.cantidad <= 0) {
+    if (Number.isNaN(Number(datos.cantidad)) || datos.cantidad <= 0) {
         errores.push("🔢 La cantidad debe ser un número mayor a 0");
     } else if (datos.cantidad > 10000) {
         errores.push("🔢 La cantidad no puede superar 10,000 unidades");
     }
 
     // Validar precio unitario
-    if (isNaN(datos.precio_unitario) || datos.precio_unitario <= 0) {
+    if (Number.isNaN(Number(datos.precio_unitario)) || datos.precio_unitario <= 0) {
         errores.push("💰 El precio unitario debe ser un número mayor a 0");
     } else if (datos.precio_unitario > 9999999) {
         errores.push("💰 El precio unitario no puede superar $9,999,999");
     }
 
     // Validar total
-    if (isNaN(datos.total) || datos.total <= 0) {
+    if (Number.isNaN(Number(datos.total)) || datos.total <= 0) {
         errores.push("💵 El total debe ser un número mayor a 0");
     } else if (datos.total > 99999999) {
         errores.push("💵 El total no puede superar $99,999,999");
@@ -114,7 +114,7 @@ async function cargarProductos(valorActual = '') {
         productos.forEach(p => {
             const sel     = p.nombre_producto === valorActual ? 'selected' : '';
             // Mostrar cuántos ingredientes tiene como tooltip
-            const precio = parseFloat(p.precio) || 0;
+            const precio = Number.parseFloat(p.precio) || 0;
             const etiqueta = p.tipo === 'envasado' ? `🥤 ${p.nombre_producto} (${p.stock} disp.)` : p.nombre_producto;
             opciones += `<option value="${p.nombre_producto}" ${sel} data-precio="${precio}"
                           ${p.tipo === 'envasado' && p.stock <= 0 ? 'disabled' : ''}
@@ -131,8 +131,8 @@ async function cargarProductos(valorActual = '') {
 // CALCULAR TOTAL AUTOMÁTICO
 // ===============================
 function calcularTotal() {
-    const cantidad = parseFloat(document.getElementById('cantidadVenta').value) || 0;
-    const precio   = parseFloat(document.getElementById('precioUnitario').value) || 0;
+    const cantidad = Number.parseFloat(document.getElementById('cantidadVenta').value) || 0;
+    const precio   = Number.parseFloat(document.getElementById('precioUnitario').value) || 0;
     document.getElementById('totalVenta').value = (cantidad * precio).toFixed(2);
 }
 
@@ -185,14 +185,14 @@ async function mostrarVentas(ventasFiltradas = null) {
                 <div class="inventario-info">
                     <strong>${venta.cliente}</strong>
                     <span style="font-weight:bold; color:#22c55e;">
-                        $${parseFloat(venta.total).toFixed(2)}
+                        $${Number.parseFloat(venta.total).toFixed(2)}
                     </span>
                 </div>
 
                 <div class="inventario-detalles">
                     <span>📦 ${venta.producto}</span>
                     <span>🔢 ${venta.cantidad} unidades</span>
-                    <span>💰 $${parseFloat(venta.precio_unitario).toFixed(2)} c/u</span>
+                    <span>💰 $${Number.parseFloat(venta.precio_unitario).toFixed(2)} c/u</span>
                     <span>🏪 ${obtenerTipoVentaTexto(venta.tipo_venta)}</span>
                     <span>💳 ${obtenerMetodoPagoTexto(venta.metodo_pago)}</span>
                     ${venta.observaciones ? `<span>📝 ${venta.observaciones}</span>` : ''}
@@ -298,7 +298,7 @@ function actualizarEstadisticas(todasLasVentas) {
     let totalHoy = 0;
     todasLasVentas.forEach(v => {
         if (getFechaSolo(v) === hoyStr) {
-            totalHoy += parseFloat(v.total) || 0;
+            totalHoy += Number.parseFloat(v.total) || 0;
         }
     });
 
@@ -312,7 +312,7 @@ function actualizarEstadisticas(todasLasVentas) {
     });
 
     let totalMes = 0;
-    ventasMes.forEach(v => { totalMes += parseFloat(v.total) || 0; });
+    ventasMes.forEach(v => { totalMes += Number.parseFloat(v.total) || 0; });
 
     // Método más usado
     const metodos = {};
@@ -373,7 +373,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Al elegir un producto se propone su precio de venta configurado (se puede cambiar)
     document.getElementById('producto').addEventListener('change', function () {
-        const precio = parseFloat(this.selectedOptions[0]?.dataset.precio) || 0;
+        const precio = Number.parseFloat(this.selectedOptions[0]?.dataset.precio) || 0;
         if (precio > 0) {
             document.getElementById('precioUnitario').value = precio;
             calcularTotal();
@@ -396,8 +396,8 @@ document.addEventListener('DOMContentLoaded', function() {
         e.preventDefault();
 
         const editId   = document.getElementById('editIndexVenta').value;
-        const cantidad = parseInt(document.getElementById('cantidadVenta').value);
-        const precio   = parseFloat(document.getElementById('precioUnitario').value);
+        const cantidad = Number.parseInt(document.getElementById('cantidadVenta').value);
+        const precio   = Number.parseFloat(document.getElementById('precioUnitario').value);
 
         const venta = {
             cliente:         document.getElementById('cliente').value.trim(),

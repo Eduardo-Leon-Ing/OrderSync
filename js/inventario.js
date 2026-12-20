@@ -59,8 +59,8 @@ function renderResumen(lista) {
     if (!el) return;
     const total    = lista.length;
     const bajo     = lista.filter(i => {
-        const c  = parseFloat(i.cantidad) || 0;
-        const cr = parseFloat(i.cantidad_receta) || 0;
+        const c  = Number.parseFloat(i.cantidad) || 0;
+        const cr = Number.parseFloat(i.cantidad_receta) || 0;
         return cr > 0 && c < cr;
     }).length;
     el.innerHTML = `
@@ -79,11 +79,11 @@ function renderLista(lista) {
     }
 
     lista.forEach(item => {
-        const cantidad       = parseFloat(item.cantidad)         || 0;
-        const cantReceta     = parseFloat(item.cantidad_receta)  || 0;
+        const cantidad       = Number.parseFloat(item.cantidad)         || 0;
+        const cantReceta     = Number.parseFloat(item.cantidad_receta)  || 0;
         const unidadReceta   = etiquetaUnidadReceta(item.unidad_receta);
-        const precio         = parseFloat(item.precio)           || 0;
-        const acumulado      = parseFloat(item.acumulado)        || 0;
+        const precio         = Number.parseFloat(item.precio)           || 0;
+        const acumulado      = Number.parseFloat(item.acumulado)        || 0;
         const stockBajo      = cantReceta > 0 && cantidad < cantReceta;
 
         el.innerHTML += `
@@ -182,7 +182,7 @@ function validarDatosInventario(datos) {
     }
 
     // Validar cantidad
-    if (isNaN(datos.cantidad) || datos.cantidad < 0) {
+    if (Number.isNaN(Number(datos.cantidad)) || datos.cantidad < 0) {
         errores.push("🔢 La cantidad debe ser un número válido mayor o igual a 0");
     }
     if (datos.cantidad > 999999) {
@@ -195,7 +195,7 @@ function validarDatosInventario(datos) {
     }
 
     // Validar precio
-    if (isNaN(datos.precio) || datos.precio < 0) {
+    if (Number.isNaN(Number(datos.precio)) || datos.precio < 0) {
         errores.push("💰 El precio debe ser un número válido mayor o igual a 0");
     }
     if (datos.precio > 9999999) {
@@ -220,7 +220,7 @@ function validarDatosInventario(datos) {
 
     // Validar cantidad_receta (solo al crear nuevo ingrediente)
     if (datos.cantidad_receta !== undefined) {
-        if (isNaN(datos.cantidad_receta) || datos.cantidad_receta < 0) {
+        if (Number.isNaN(Number(datos.cantidad_receta)) || datos.cantidad_receta < 0) {
             errores.push("🍽️ La cantidad en receta debe ser un número válido mayor o igual a 0");
         }
         if (datos.cantidad_receta > 999999) {
@@ -241,18 +241,18 @@ async function guardarInventario(e) {
     const datos = {
         categoria:       document.getElementById('categoria').value,
         ingrediente:     document.getElementById('ingrediente').value.trim(),
-        cantidad:        parseFloat(document.getElementById('cantidad').value)  || 0,
+        cantidad:        Number.parseFloat(document.getElementById('cantidad').value)  || 0,
         unidad:          document.getElementById('unidadMedida').value,
-        precio:          parseFloat(document.getElementById('precio').value)    || 0,
+        precio:          Number.parseFloat(document.getElementById('precio').value)    || 0,
         proveedor:       document.getElementById('proveedor').value.trim(),
         fecha_caducidad: document.getElementById('fechaCaducidad').value,
         observaciones:   document.getElementById('observacionesInv').value.trim()
     };
 
     if (editId !== '-1') {
-        datos.id = parseInt(editId);
+        datos.id = Number.parseInt(editId);
     } else {
-        datos.cantidad_receta = parseFloat(document.getElementById('stockMinimo').value) || 0;
+        datos.cantidad_receta = Number.parseFloat(document.getElementById('stockMinimo').value) || 0;
         datos.unidad_receta   = document.getElementById('unidadReceta').value;
     }
 

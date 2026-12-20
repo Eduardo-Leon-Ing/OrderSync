@@ -73,8 +73,8 @@ function validarLongitudMaxima(valor, maximo) {
  * Valida rango numérico
  */
 function validarRangoNumerico(valor, min, max) {
-  const num = parseFloat(valor);
-  if (isNaN(num)) return false;
+  const num = Number.parseFloat(valor);
+  if (Number.isNaN(Number(num))) return false;
   if (min !== undefined && num < min) return false;
   if (max !== undefined && num > max) return false;
   return true;
@@ -230,11 +230,11 @@ function inicializarValidacionesAutomaticas() {
       
       // Validar en blur que el valor esté dentro del rango
       input.addEventListener('blur', function() {
-        const valor = parseFloat(this.value);
-        const min = this.hasAttribute('min') ? parseFloat(this.getAttribute('min')) : undefined;
-        const max = this.hasAttribute('max') ? parseFloat(this.getAttribute('max')) : undefined;
+        const valor = Number.parseFloat(this.value);
+        const min = this.hasAttribute('min') ? Number.parseFloat(this.getAttribute('min')) : undefined;
+        const max = this.hasAttribute('max') ? Number.parseFloat(this.getAttribute('max')) : undefined;
         
-        if (!isNaN(valor)) {
+        if (!Number.isNaN(Number(valor))) {
           if (min !== undefined && valor < min) {
             this.value = min;
           }
@@ -265,13 +265,13 @@ function inicializarValidacionesAutomaticas() {
       const pattern = input.getAttribute('pattern');
       if (pattern && pattern.includes('A-Za-zÀ-ÖØ-öø-ÿ')) {
         agregarValidacionTiempoReal(input, 'nombre', {
-          minLength: input.hasAttribute('minlength') ? parseInt(input.getAttribute('minlength')) : undefined,
-          maxLength: input.hasAttribute('maxlength') ? parseInt(input.getAttribute('maxlength')) : undefined
+          minLength: input.hasAttribute('minlength') ? Number.parseInt(input.getAttribute('minlength')) : undefined,
+          maxLength: input.hasAttribute('maxlength') ? Number.parseInt(input.getAttribute('maxlength')) : undefined
         });
       } else if (pattern && pattern.includes('A-Za-z0-9_.-')) {
         agregarValidacionTiempoReal(input, 'usuario', {
-          minLength: input.hasAttribute('minlength') ? parseInt(input.getAttribute('minlength')) : undefined,
-          maxLength: input.hasAttribute('maxlength') ? parseInt(input.getAttribute('maxlength')) : undefined
+          minLength: input.hasAttribute('minlength') ? Number.parseInt(input.getAttribute('minlength')) : undefined,
+          maxLength: input.hasAttribute('maxlength') ? Number.parseInt(input.getAttribute('maxlength')) : undefined
         });
       }
     });
@@ -279,14 +279,14 @@ function inicializarValidacionesAutomaticas() {
     // Validar inputs de tipo email
     document.querySelectorAll('input[type="email"]').forEach(input => {
       agregarValidacionTiempoReal(input, 'email', {
-        maxLength: input.hasAttribute('maxlength') ? parseInt(input.getAttribute('maxlength')) : undefined
+        maxLength: input.hasAttribute('maxlength') ? Number.parseInt(input.getAttribute('maxlength')) : undefined
       });
     });
     
     // Validar passwords
     document.querySelectorAll('input[type="password"]').forEach(input => {
       if (input.hasAttribute('minlength')) {
-        const minLength = parseInt(input.getAttribute('minlength'));
+        const minLength = Number.parseInt(input.getAttribute('minlength'));
         input.addEventListener('blur', function() {
           if (this.value.length > 0 && this.value.length < minLength) {
             mostrarEstiloError(this, `La contraseña debe tener al menos ${minLength} caracteres`);
@@ -299,7 +299,7 @@ function inicializarValidacionesAutomaticas() {
     
     // Validar textarea con maxlength
     document.querySelectorAll('textarea[maxlength]').forEach(textarea => {
-      const maxLength = parseInt(textarea.getAttribute('maxlength'));
+      const maxLength = Number.parseInt(textarea.getAttribute('maxlength'));
       const contadorDiv = document.createElement('div');
       contadorDiv.style.cssText = 'font-size: 0.75rem; color: #666; text-align: right; margin-top: 4px;';
       textarea.parentElement.appendChild(contadorDiv);
@@ -361,7 +361,7 @@ function validarFormulario(formulario) {
     
     // Validar minlength
     if (input.hasAttribute('minlength') && input.value.trim() !== '') {
-      const minLength = parseInt(input.getAttribute('minlength'));
+      const minLength = Number.parseInt(input.getAttribute('minlength'));
       if (input.value.length < minLength) {
         mostrarEstiloError(input, `Mínimo ${minLength} caracteres`);
         esValido = false;
@@ -370,8 +370,8 @@ function validarFormulario(formulario) {
     }
     
     // Validar maxlength
-    if (input.hasAttribute('maxlength') && input.value.length > parseInt(input.getAttribute('maxlength'))) {
-      const maxLength = parseInt(input.getAttribute('maxlength'));
+    if (input.hasAttribute('maxlength') && input.value.length > Number.parseInt(input.getAttribute('maxlength'))) {
+      const maxLength = Number.parseInt(input.getAttribute('maxlength'));
       mostrarEstiloError(input, `Máximo ${maxLength} caracteres`);
       esValido = false;
       return;
@@ -379,20 +379,20 @@ function validarFormulario(formulario) {
     
     // Validar tipo number
     if (input.type === 'number' && input.value.trim() !== '') {
-      const valor = parseFloat(input.value);
-      if (isNaN(valor)) {
+      const valor = Number.parseFloat(input.value);
+      if (Number.isNaN(Number(valor))) {
         mostrarEstiloError(input, 'Debe ser un número válido');
         esValido = false;
         return;
       }
       
-      if (input.hasAttribute('min') && valor < parseFloat(input.getAttribute('min'))) {
+      if (input.hasAttribute('min') && valor < Number.parseFloat(input.getAttribute('min'))) {
         mostrarEstiloError(input, `Valor mínimo: ${input.getAttribute('min')}`);
         esValido = false;
         return;
       }
       
-      if (input.hasAttribute('max') && valor > parseFloat(input.getAttribute('max'))) {
+      if (input.hasAttribute('max') && valor > Number.parseFloat(input.getAttribute('max'))) {
         mostrarEstiloError(input, `Valor máximo: ${input.getAttribute('max')}`);
         esValido = false;
         return;

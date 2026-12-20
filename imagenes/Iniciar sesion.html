@@ -128,8 +128,8 @@
 
       <!-- TABS -->
       <div class="auth-tabs">
-        <div class="auth-tab active" onclick="mostrarLogin()">Iniciar Sesión</div>
-        <div class="auth-tab" onclick="mostrarRegistro()">Crear Cuenta</div>
+        <div role="button" tabindex="0" onkeydown="if(event.key === &quot;Enter&quot; || event.key === &quot; &quot;) { event.preventDefault(); this.click(); }" class="auth-tab active" onclick="mostrarLogin()">Iniciar Sesión</div>
+        <div role="button" tabindex="0" onkeydown="if(event.key === &quot;Enter&quot; || event.key === &quot; &quot;) { event.preventDefault(); this.click(); }" class="auth-tab" onclick="mostrarRegistro()">Crear Cuenta</div>
       </div>
 
       <!-- TIPO DE USUARIO -->
@@ -142,10 +142,10 @@
       <!-- LOGIN -->
       <div id="loginDiv">
         <form class="auth-form" id="loginForm">
-          <input type="text" id="loginUsuario" placeholder="Usuario" required />
-          <input type="password" id="loginPassword" placeholder="Contraseña" required />
+          <input aria-label="Usuario" type="text" id="loginUsuario" placeholder="Usuario" required />
+          <input aria-label="Contraseña" type="password" id="loginPassword" placeholder="Contraseña" required />
           <div class="code-section" id="loginCodeSection">
-            <label>🔑 Código de acceso</label>
+            <label for="loginCodigo">🔑 Código de acceso</label>
             <input type="password" id="loginCodigo" placeholder="Código de administrador" />
           </div>
           <div id="loginMsg"></div>
@@ -156,11 +156,11 @@
       <!-- REGISTRO -->
       <div id="registroDiv" class="oculto">
         <form class="auth-form" id="registroForm">
-          <input type="text" id="regUsuario" placeholder="Nombre de usuario" required />
-          <input type="password" id="regPassword" placeholder="Contraseña (mín. 6 caracteres)" required />
-          <input type="password" id="regConfirmar" placeholder="Confirmar contraseña" required />
+          <input aria-label="Nombre de usuario" type="text" id="regUsuario" placeholder="Nombre de usuario" required />
+          <input aria-label="Contraseña (mín. 6 caracteres)" type="password" id="regPassword" placeholder="Contraseña (mín. 6 caracteres)" required />
+          <input aria-label="Confirmar contraseña" type="password" id="regConfirmar" placeholder="Confirmar contraseña" required />
           <div class="code-section" id="regCodeSection">
-            <label>🔑 Código de acceso especial</label>
+            <label for="regCodigo">🔑 Código de acceso especial</label>
             <input type="password" id="regCodigo" placeholder="Código de admin/empleado" />
           </div>
           <div id="registroMsg"></div>

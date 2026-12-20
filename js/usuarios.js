@@ -40,7 +40,7 @@ async function cargarUsuarios() {
 
     todosLosUsuarios = result.usuarios;
     renderStats(result.stats);
-    aplicarFiltros();
+    await aplicarFiltros();
   } catch (err) {
     mostrarToast("error", "❌ Error de conexión al cargar usuarios");
   } finally {

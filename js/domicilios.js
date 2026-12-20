@@ -370,7 +370,7 @@ async function guardarEstado() {
         const d = await r.json();
         if (!d.success) { mMsg("estadoMsg","error","❌ "+esc(d.error)); return; }
         toast("success","✅ Pedido actualizado");
-        cModal("mEstado"); cargarGestion();
+        cModal("mEstado"); await cargarGestion();
     } catch(_) { mMsg("estadoMsg","error","❌ Error de conexión"); }
 }
 
