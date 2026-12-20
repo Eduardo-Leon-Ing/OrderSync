@@ -384,10 +384,9 @@ function exportarCartera(){
     cartera.forEach(item => {
         texto += `Cliente: ${item.cliente}\nMonto: ${item.monto}\nEstado: ${item.estado}\nTipo: ${item.tipo_deuda}\n-------------------------\n`;
     });
-    const enlace = document.createElement("a");
-    enlace.href = URL.createObjectURL(new Blob([texto], { type: "text/plain" }));
-    enlace.download = "reporte_cartera.txt";
-    enlace.click();
+    // Web: descarga el archivo. APK: lo guarda y abre "Compartir"
+    window.guardarArchivoTexto("reporte_cartera.txt", texto)
+        .catch(() => alert("❌ No se pudo exportar el reporte"));
 }
 
 // ===============================

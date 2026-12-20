@@ -49,6 +49,84 @@ function resolverUrlServidor(ruta) {
 window.obtenerApiBase = obtenerApiBase;
 window.resolverUrlServidor = resolverUrlServidor;
 window.esAppMovil = () => esCapacitor;
+// true solo en APKs compilados para pruebas con un servidor http:// en la red local (ver MOBILE_APK.md)
+window.APP_PERMITE_HTTP = Boolean(window.ORDERSYNC_PERMITE_HTTP);
+
+// APK sin servidor configurado: se abre directamente el login, donde se escribe la URL del servidor
+const paginaActual = decodeURIComponent(location.pathname.split('/').pop() || '');
+if (esCapacitor && !obtenerApiBase() && paginaActual !== RUTA_LOGIN) {
+    location.replace(RUTA_LOGIN);
+    return;
+}
+
+// ---------------------------------------------------------------------
+// Exportar un archivo de texto (CSV, reportes):
+//   web → descarga normal; APK → se guarda y se abre el menú "Compartir" de Android
+// ---------------------------------------------------------------------
+async function guardarArchivoTexto(nombre, contenido, tipo = 'text/plain;charset=utf-8') {
+    const plugins = window.Capacitor?.Plugins;
+    if (esCapacitor && plugins?.Filesystem && plugins?.Share) {
+        const escrito = await plugins.Filesystem.writeFile({ path: nombre, data: contenido, directory: 'CACHE', encoding: 'utf8' });
+        try {
+            await plugins.Share.share({ title: nombre, files: [escrito.uri], dialogTitle: `Guardar o enviar ${nombre}` });
+        } catch (e) {
+            if (/cancel/i.test(String(e?.message || e))) return 'cancelado';
+            throw e;
+        }
+        return 'compartido';
+    }
+    const url = URL.createObjectURL(new Blob([contenido], { type: tipo }));
+    const enlace = document.createElement('a');
+    enlace.href = url;
+    enlace.download = nombre;
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return 'descargado';
+}
+window.guardarArchivoTexto = guardarArchivoTexto;
+
+// ---------------------------------------------------------------------
+// Botón "Atrás" de Android: primero cierra un diálogo, el menú o el carrito abiertos;
+// si no hay nada abierto vuelve a la página anterior, y en la primera pantalla cierra la app.
+// ---------------------------------------------------------------------
+const visible = el => Boolean(el) && getComputedStyle(el).display !== 'none';
+function cerrarCapaAbierta() {
+    if (document.querySelector('.ui-dialogo') || document.body.classList.contains('menu-abierto')) {
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        return true;
+    }
+    // Modales de usuarios.html (clase .modal-overlay.activo)
+    const overlay = document.querySelector('.modal-overlay.activo');
+    if (overlay && typeof window.cerrarModal === 'function') {
+        window.cerrarModal(overlay.id);
+        return true;
+    }
+    // Modales que se muestran con style.display: [id, función que los cierra]
+    const modales = [
+        ['carritoModal', 'cerrarCarrito'],
+        ['modalWSP', 'cerrarModalWSP'],
+        ['modalProductoInfo', 'cerrarModalInfo'],
+        ['mEditarPedido', 'cerrarModalEditar'],
+    ];
+    for (const [id, cerrar] of modales) {
+        const el = document.getElementById(id);
+        if (visible(el)) {
+            if (typeof window[cerrar] === 'function') window[cerrar]();
+            else el.style.display = 'none';
+            return true;
+        }
+    }
+    return false;
+}
+if (esCapacitor && window.Capacitor?.Plugins?.App?.addListener) {
+    window.Capacitor.Plugins.App.addListener('backButton', ({ canGoBack }) => {
+        if (cerrarCapaAbierta()) return;
+        if (canGoBack) history.back();
+        else window.Capacitor.Plugins.App.exitApp();
+    });
+}
 
 const CATEGORIAS_MENU = [
     ['hamburguesas', 'Hamburguesas', 'hamburguesas.html'],
@@ -80,12 +158,67 @@ const nombreSitio = () => `${window.SITIO.logo_texto} ${window.SITIO.logo_texto_
 // ---------------------------------------------------------------------
 // fetch(): encabezado anti-CSRF + cookie de sesión; si la sesión venció, al login
 // ---------------------------------------------------------------------
+// Aviso flotante del estado del servidor: "conectando…" si tarda (p. ej. Render gratuito despertando),
+// "sin conexión" si la petición falla o el teléfono pierde internet.
+const avisoServidor = (function () {
+    let pendientes = 0, temporizador = null, ocultarTras = null, el = null;
+    function caja() {
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'avisoServidor';
+            el.setAttribute('role', 'status');
+            el.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;'
+                + 'max-width:92vw;padding:10px 16px;border-radius:10px;font:500 14px/1.35 system-ui,sans-serif;'
+                + 'color:#fff;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.35);display:none';
+            (document.body || document.documentElement).appendChild(el);
+        }
+        return el;
+    }
+    function mostrar(texto, color, ms) {
+        const c = caja();
+        c.textContent = texto;
+        c.style.background = color;
+        c.style.display = 'block';
+        clearTimeout(ocultarTras);
+        if (ms) ocultarTras = setTimeout(ocultar, ms);
+    }
+    function ocultar() { if (el) el.style.display = 'none'; }
+    return {
+        inicio() {
+            pendientes++;
+            if (!temporizador) {
+                temporizador = setTimeout(() => {
+                    if (pendientes > 0) mostrar('⏳ Conectando con el servidor… (si estaba inactivo puede tardar hasta un minuto)', '#9a5b00');
+                }, 3000);
+            }
+        },
+        fin() {
+            pendientes = Math.max(0, pendientes - 1);
+            if (pendientes === 0) {
+                clearTimeout(temporizador);
+                temporizador = null;
+                ocultar();
+            }
+        },
+        error() {
+            mostrar(navigator.onLine === false
+                ? '📴 Sin conexión a internet'
+                : '⚠️ No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.', '#c62828', 7000);
+        },
+        sinInternet() { mostrar('📴 Sin conexión a internet', '#c62828'); },
+        ocultar,
+    };
+})();
+window.addEventListener('offline', () => avisoServidor.sinInternet());
+window.addEventListener('online', () => avisoServidor.ocultar());
+
 (function prepararFetch() {
     const fetchOriginal = window.fetch.bind(window);
     window.fetch = function (url, opciones = {}) {
         const base = obtenerApiBase();
         let destino = String(url || '');
-        if (base && /^\/?php\//i.test(destino)) {
+        const esApi = /^\/?php\//i.test(destino);
+        if (base && esApi) {
             destino = `${base}/${destino.replace(/^\/+/, '')}`;
         }
 
@@ -100,12 +233,20 @@ const nombreSitio = () => `${window.SITIO.logo_texto} ${window.SITIO.logo_texto_
         } catch (_) {}
 
         const credenciales = base ? 'omit' : 'same-origin';
+        if (esApi) avisoServidor.inicio();
         return fetchOriginal(destino, { credentials: credenciales, ...opciones, headers }).then(res => {
+            if (esApi) avisoServidor.fin();
             if (res.status === 401 && localStorage.getItem('usuarioActual') && !destino.includes('action=login')) {
                 limpiarSesionLocal();
-                window.location.href = RUTA_LOGIN;
+                window.location.replace(RUTA_LOGIN);
             }
             return res;
+        }, err => {
+            if (esApi) {
+                avisoServidor.fin();
+                if (err?.name !== 'AbortError') avisoServidor.error();
+            }
+            throw err;
         });
     };
 })();
@@ -157,7 +298,7 @@ async function cerrarSesion() {
     try { await fetch('php/usuarios_api.php?action=logout', { method: 'POST' }); } catch (_) {}
     limpiarSesionLocal();
     try { localStorage.removeItem('esSuperAdmin'); } catch (_) {}
-    window.location.href = RUTA_LOGIN;
+    window.location.replace(RUTA_LOGIN);
 }
 
 // ---------------------------------------------------------------------
@@ -268,10 +409,10 @@ function protegerPagina(s) {
     const header = document.querySelector('header[data-cabecera]');
     const roles = header?.dataset.roles;
     if (roles === undefined) return;
-    if (!s) { window.location.href = RUTA_LOGIN; return; }
+    if (!s) { window.location.replace(RUTA_LOGIN); return; }
     const permitidos = roles.split(',').map(r => r.trim()).filter(Boolean);
     const ok = permitidos.length === 0 || s.superadmin || permitidos.includes(s.tipo);
-    if (!ok) window.location.href = RUTA_INICIO;
+    if (!ok) window.location.replace(RUTA_INICIO);
 }
 
 // ---------------------------------------------------------------------

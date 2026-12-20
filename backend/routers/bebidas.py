@@ -4,9 +4,9 @@ import re
 import time
 from typing import Any
 
-from fastapi import APIRouter, Depends, Query, Request, UploadFile
+from fastapi import APIRouter, Depends, Query, Request
 
-from backend.config import ROOT_DIR
+from backend.archivos import borrar_archivo, es_archivo_subido, guardar_archivo
 from backend.db import execute, fetch_all, fetch_one, get_db, transaction
 from backend.security import ApiError, error_fecha, nulo, requiere_rol, requiere_sesion, verificar_csrf
 
@@ -79,21 +79,18 @@ def _validar_bebida(conn: Any, form: Any, ignorar_id: int | None) -> dict[str, A
     }
 
 
-async def _guardar_imagen_bebida(form: Any, nombre: str) -> str | None:
+async def _guardar_imagen_bebida(conn: Any, form: Any, nombre: str) -> str | None:
     archivo = form.get("imagen")
-    if not isinstance(archivo, UploadFile) or not archivo.filename:
+    if not es_archivo_subido(archivo):
         return None
     contenido = await archivo.read()
     ext = _detectar_ext(contenido)
     if not ext or len(contenido) > 5 * 1024 * 1024:
         raise ApiError("La imagen debe ser JPG, PNG, WEBP o GIF de máximo 5 MB")
 
-    carpeta = ROOT_DIR / "imagenes" / "productos"
-    carpeta.mkdir(parents=True, exist_ok=True)
     limpio = re.sub(r"[^a-z0-9]", "_", nombre, flags=re.IGNORECASE)
     archivo_nombre = f"bebida_{limpio}_{int(time.time())}.{ext}"
-    (carpeta / archivo_nombre).write_bytes(contenido)
-    return f"imagenes/productos/{archivo_nombre}"
+    return guardar_archivo(conn, f"imagenes/productos/{archivo_nombre}", ext, contenido)
 
 
 def _borrar_imagen_bebida(conn: Any, ruta: str | None, id_producto: int) -> None:
@@ -102,7 +99,7 @@ def _borrar_imagen_bebida(conn: Any, ruta: str | None, id_producto: int) -> None
         and ruta.startswith("imagenes/productos/")
         and not fetch_one(conn, "SELECT id FROM productos_info WHERE imagen_url = %s AND id <> %s", (ruta, id_producto))
     ):
-        (ROOT_DIR / ruta).unlink(missing_ok=True)
+        borrar_archivo(conn, ruta)
 
 
 def _guardar_inventario_bebida(conn: Any, d: dict[str, Any], inv_id: int | None) -> int:
@@ -172,7 +169,7 @@ async def mutar_bebidas(
     if id:
         b = _obtener_bebida(conn, id)
         d = _validar_bebida(conn, form, id)
-        imagen = await _guardar_imagen_bebida(form, d["nombre"])
+        imagen = await _guardar_imagen_bebida(conn, form, d["nombre"])
         with transaction(conn):
             inv_id = _guardar_inventario_bebida(conn, d, int(b["inventario_id"]) if b.get("inventario_id") else None)
             execute(
@@ -197,7 +194,7 @@ async def mutar_bebidas(
         raise ApiError(f'"{nombre}" ya existe como producto con receta. Usa otro nombre.')
 
     d = _validar_bebida(conn, form, int(existente["id"]) if existente else None)
-    imagen = await _guardar_imagen_bebida(form, d["nombre"])
+    imagen = await _guardar_imagen_bebida(conn, form, d["nombre"])
     with transaction(conn):
         inv_id = _guardar_inventario_bebida(conn, d, None)
         if existente:

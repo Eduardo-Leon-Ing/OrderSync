@@ -1,18 +1,26 @@
 {
   "name": "ordersync-mobile",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Empaquetado móvil Android (Capacitor) para OrderSync",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "mobile:prepare": "node scripts/build-mobile.mjs",
     "mobile:sync": "node scripts/build-mobile.mjs && npx cap sync android",
+    "mobile:icons": "npx capacitor-assets generate --android --iconBackgroundColor \"#181a19\" --iconBackgroundColorDark \"#181a19\" --splashBackgroundColor \"#181a19\" --splashBackgroundColorDark \"#181a19\"",
     "mobile:open": "npx cap open android"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.0",
-    "@capacitor/core": "^6.2.0"
+    "@capacitor/app": "^6.0.2",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/filesystem": "^6.0.3",
+    "@capacitor/share": "^6.0.3"
   },
   "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
     "@capacitor/cli": "^6.2.0"
   }
 }

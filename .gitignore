@@ -17,3 +17,12 @@ imagenes/sitio/*
 # Dependencias y bundle generado para la app móvil (Capacitor)
 node_modules/
 www/
+
+# Proyecto nativo Android: lo genera "npx cap add android" (localmente o en GitHub Actions)
+android/
+
+# Firma del APK (privada: se sube solo como secreto de GitHub, nunca al repositorio)
+firma-android/
+*.keystore
+*.jks
+ANDROID_DEBUG_KEYSTORE_BASE64*.txt

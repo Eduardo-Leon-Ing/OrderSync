@@ -2,6 +2,13 @@
 -- Script unificado para despliegue en MySQL 8.0+ en la nube (Aiven, RDS, Railway)
 -- Combina SQL/ordersync.sql + SQL/actualizacion_mysql8.sql con PRIMARY KEY
 -- inline para compatibilidad con sql_require_primary_key = ON.
+--
+-- Es la ÚNICA base que usan la versión web y la app Android (APK): ambas
+-- hablan con el mismo backend FastAPI, que se conecta a esta base.
+--
+-- No crea usuarios: el primer administrador se registra desde la app
+-- (pestaña Registro, tipo Admin, con el CODIGO_ADMIN del servidor).
+-- Ver el final del archivo para convertirlo en superadmin.
 -- =====================================================================
 
 SET NAMES utf8mb4;
@@ -21,9 +28,6 @@ CREATE TABLE IF NOT EXISTS `usuarios` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_usuario` (`usuario`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-INSERT IGNORE INTO `usuarios` (`id`, `usuario`, `password`, `tipo`, `nombre`, `correo`, `telefono`, `direccion`, `foto_perfil`, `fecha_registro`) VALUES
-(1, 'sherman', '0fd48be54a1de7fba6f0d75e232a2982160aa03c70a10e0145d368054198ead4', 'admin', NULL, NULL, NULL, NULL, NULL, '2026-08-26 20:52:12');
 
 CREATE TABLE IF NOT EXISTS `inventario` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -163,3 +167,32 @@ CREATE TABLE IF NOT EXISTS `configuracion_sitio` (
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`clave`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Imágenes subidas desde la web o el APK (productos, bebidas, fotos de perfil, Apariencia).
+-- Se guardan en la base para que ambas versiones las vean y no se pierdan al reiniciar el servidor.
+CREATE TABLE IF NOT EXISTS `archivos_subidos` (
+  `ruta` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `mime` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `datos` mediumblob NOT NULL,
+  `creado` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`ruta`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Deudas con proveedores (backend/routers/proveedores.py)
+CREATE TABLE IF NOT EXISTS `proveedores_deudas` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `proveedor` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `concepto` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `monto` double NOT NULL DEFAULT '0',
+  `fecha_vencimiento` date DEFAULT NULL,
+  `estado` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT 'pendiente',
+  `categoria` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT 'insumos',
+  `telefono` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `observaciones` text COLLATE utf8mb4_unicode_ci,
+  `fecha_registro` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Después de registrar tu primer administrador desde la app, conviértelo en superadmin
+-- (necesario para la pantalla Apariencia):
+--   UPDATE usuarios SET tipo = 'superadmin' WHERE usuario = 'TU_USUARIO';

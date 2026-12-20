@@ -19,9 +19,11 @@ def get_connection() -> pymysql.connections.Connection:
         "charset": "utf8mb4",
         "cursorclass": DictCursor,
         "autocommit": True,
+        "connect_timeout": 10,
     }
     if settings.db_ssl:
-        kwargs["ssl"] = {"check_hostname": False}
+        # Con DB_SSL_CA se verifica el certificado del servidor; sin él, la conexión va cifrada pero sin verificar.
+        kwargs["ssl"] = {"ca": settings.db_ssl_ca} if settings.db_ssl_ca else {"check_hostname": False}
     conn = pymysql.connect(**kwargs)
     with conn.cursor() as cur:
         cur.execute("SET time_zone = '-05:00'")

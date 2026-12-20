@@ -1,3 +1,5 @@
+# Blueprint de Render: un solo servicio sirve la versión WEB y la API que usa el APK Android.
+# Ambas versiones quedan conectadas a la misma base MySQL (DB_*). Guía completa: MOBILE_APK.md
 services:
   - type: web
     name: ordersync
@@ -5,6 +7,7 @@ services:
     plan: free
     buildCommand: pip install -r backend/requirements.txt
     startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.11
@@ -22,11 +25,14 @@ services:
         sync: false
       - key: DB_PASSWORD
         sync: false
+      # Nombre de la base: "ordersync" si la creaste tú, o "defaultdb" si importaste en la base por defecto de Aiven
       - key: DB_NOMBRE
-        value: ordersync
+        sync: false
+      # Códigos largos y aleatorios (nunca los de ejemplo del README)
       - key: CODIGO_ADMIN
         sync: false
       - key: CODIGO_EMPLEADO
         sync: false
+      # https://localhost = app Android (Capacitor). La web se sirve desde este mismo dominio y no necesita CORS.
       - key: CORS_ORIGINS
         value: https://localhost,http://localhost,capacitor://localhost

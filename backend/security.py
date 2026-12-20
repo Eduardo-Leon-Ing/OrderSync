@@ -30,7 +30,18 @@ def verificar_csrf(request: Request) -> None:
         raise ApiError("Petición no permitida. Recarga la página.", status_code=403)
 
 
+PASSWORD_MAX_BYTES = 72  # límite de bcrypt
+
+
+def error_longitud_password(password: str) -> str | None:
+    if len(password.encode("utf-8")) > PASSWORD_MAX_BYTES:
+        return "La contraseña es demasiado larga (máximo 72 caracteres sin tildes ni emojis)"
+    return None
+
+
 def hash_password(password: str) -> str:
+    if err := error_longitud_password(password):
+        raise ApiError(err)
     return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
 
@@ -59,36 +70,52 @@ def _token_serializer() -> URLSafeTimedSerializer:
     return URLSafeTimedSerializer(settings.secret_key, salt="ordersync-auth")
 
 
-def crear_token_sesion(usuario_id: int) -> str:
+def _huella_password(hash_guardado: str) -> str:
+    """Huella corta del hash de la contraseña: si la contraseña cambia, los tokens viejos dejan de valer."""
+    return hashlib.sha256(f"ordersync-token:{hash_guardado}".encode("utf-8")).hexdigest()[:16]
+
+
+def crear_token_sesion(usuario_id: int, hash_guardado: str) -> str:
     """Genera un token firmado para clientes móviles (Capacitor / API)."""
-    return _token_serializer().dumps({"uid": int(usuario_id)})
+    return _token_serializer().dumps({"uid": int(usuario_id), "pv": _huella_password(hash_guardado)})
 
 
-def leer_token_sesion(token: str) -> int | None:
+def leer_token_sesion(token: str) -> tuple[int, str] | None:
     try:
         data = _token_serializer().loads(token, max_age=settings.token_max_age_seconds)
         uid = int(data.get("uid") or 0)
-        return uid if uid > 0 else None
-    except (BadSignature, SignatureExpired, TypeError, ValueError):
+        huella = str(data.get("pv") or "")
+        return (uid, huella) if uid > 0 and huella else None
+    except (BadSignature, SignatureExpired, TypeError, ValueError, AttributeError):
         return None
 
 
 def usuario_sesion(request: Request, conn: Any = Depends(get_db)) -> dict[str, Any] | None:
+    huella: str | None = None
     auth = request.headers.get("Authorization", "").strip()
     if auth.lower().startswith("bearer "):
         token = auth[7:].strip()
-        uid = leer_token_sesion(token) if token else None
+        datos = leer_token_sesion(token) if token else None
+        if not datos:
+            return None
+        uid, huella = datos
     else:
         uid = request.session.get("usuario_id")
 
     if not uid:
         return None
-    return fetch_one(
+    u = fetch_one(
         conn,
-        "SELECT id, usuario, tipo, nombre, correo, telefono, direccion, foto_perfil, fecha_registro "
+        "SELECT id, usuario, tipo, nombre, correo, telefono, direccion, foto_perfil, fecha_registro, password "
         "FROM usuarios WHERE id = %s",
         (int(uid),),
     )
+    if not u:
+        return None
+    hash_guardado = str(u.pop("password") or "")
+    if huella is not None and not hmac.compare_digest(huella, _huella_password(hash_guardado)):
+        return None
+    return u
 
 
 def es_superadmin(u: dict[str, Any] | None) -> bool:

@@ -114,6 +114,9 @@
     }
     .auth-tab.active { color: var(--accent-gold); border-bottom-color: var(--accent); }
     .oculto { display: none !important; }
+    .btn-auth:disabled { opacity: 0.65; cursor: wait; transform: none; box-shadow: none; }
+    .auth-volver { display: inline-block; margin-bottom: 14px; color: #aaa; font-size: 0.88rem; text-decoration: none; }
+    .auth-volver:hover { color: var(--accent-gold); }
     .error-msg { color: #ef4444; font-size: 0.85rem; text-align: center; }
     .success-msg { color: #22c55e; font-size: 0.85rem; text-align: center; }
   </style>
@@ -121,6 +124,8 @@
 <body>
   <div class="auth-page">
     <div class="auth-container">
+
+      <a href="indexcliente.html" class="auth-volver">← Volver al inicio</a>
 
       <div class="auth-logo">
         <h1><span data-sitio="logo_texto">Order</span> <strong data-sitio="logo_texto_destacado">Sync</strong></h1>
@@ -176,7 +181,8 @@
           <button type="button" id="toggleServidorBtn" style="background:none; border:none; color:var(--accent); cursor:pointer; font-size:0.82rem; padding:0;">Cambiar</button>
         </div>
         <div id="servidorFormWrap" style="display:none;">
-          <input type="url" id="servidorApiInput" placeholder="https://tu-backend.com" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); margin-bottom:8px;" />
+          <p style="color:var(--muted); margin:0 0 8px;">Escribe la dirección del servidor de OrderSync (la misma de la versión web).</p>
+          <input type="url" id="servidorApiInput" placeholder="https://ordersync.onrender.com" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); margin-bottom:8px;" />
           <button type="button" id="guardarServidorBtn" class="btn-auth" style="padding:8px 12px; font-size:0.85rem;">Guardar servidor</button>
           <div id="servidorMsg" style="margin-top:6px;"></div>
         </div>
@@ -232,6 +238,11 @@
         codigo:   document.getElementById("loginCodigo").value
       };
 
+      const boton = this.querySelector("button[type=submit]");
+      const textoBoton = boton.textContent;
+      boton.disabled = true;
+      boton.textContent = "Conectando…";
+
       try {
         const res    = await fetch(`${API}?action=login`, {
           method: "POST",
@@ -241,24 +252,31 @@
         const result = await res.json();
 
         if(result.success) {
-          if (result.token) localStorage.setItem("authToken", result.token);
+          // El token solo hace falta cuando el backend está en otro dominio (APK); la web usa la cookie de sesión
+          const usaServidorRemoto = typeof window.obtenerApiBase === "function" && window.obtenerApiBase();
+          if (result.token && usaServidorRemoto) localStorage.setItem("authToken", result.token);
+          else localStorage.removeItem("authToken");
           localStorage.setItem("usuarioActual", result.usuario);
           localStorage.setItem("userType",      result.tipo);
           localStorage.setItem("usuarioId",     result.id);
           localStorage.setItem("usuarioNombre", result.nombre || result.usuario);
           localStorage.setItem("esSuperAdmin",  result.superadmin ? "1" : "0");
 
+          // replace(): el botón "Atrás" no debe regresar al formulario de login
           if(result.tipo === "admin" || result.tipo === "empleado") {
-            window.location.href = "ventas.html";
+            window.location.replace("ventas.html");
           } else {
-            window.location.href = "indexcliente.html";
+            window.location.replace("indexcliente.html");
           }
+          return;
         } else {
           msg.innerHTML = `<p class="error-msg">❌ ${escHtmlLogin(result.error)}</p>`;
         }
       } catch(err) {
-        msg.innerHTML = `<p class="error-msg">❌ Error de conexión</p>`;
+        msg.innerHTML = `<p class="error-msg">❌ Error de conexión con el servidor</p>`;
       }
+      boton.disabled = false;
+      boton.textContent = textoBoton;
     });
 
     // ── Registro ──
@@ -274,6 +292,11 @@
         tipo:     tipoActual,
         codigo:   document.getElementById("regCodigo").value
       };
+
+      const boton = this.querySelector("button[type=submit]");
+      const textoBoton = boton.textContent;
+      boton.disabled = true;
+      boton.textContent = "Creando cuenta…";
 
       try {
         const res    = await fetch(`${API}?action=registro`, {
@@ -291,8 +314,10 @@
           msg.innerHTML = `<p class="error-msg">❌ ${escHtmlLogin(result.error)}</p>`;
         }
       } catch(err) {
-        msg.innerHTML = `<p class="error-msg">❌ Error de conexión</p>`;
+        msg.innerHTML = `<p class="error-msg">❌ Error de conexión con el servidor</p>`;
       }
+      boton.disabled = false;
+      boton.textContent = textoBoton;
     });
 
     // ── Configuración de servidor en APK (solo si no viene URL fija en api-config.js) ──
@@ -317,19 +342,35 @@
         wrap.style.display = wrap.style.display === "none" ? "block" : "none";
       });
 
-      btnGuardar?.addEventListener("click", () => {
+      btnGuardar?.addEventListener("click", async () => {
         const val = input.value.trim().replace(/\/+$/, "");
-        if (val && !/^https?:\/\//i.test(val)) {
-          msg.innerHTML = `<p class="error-msg">Debe empezar por https:// o http://</p>`;
+        const permiteHttp = Boolean(window.APP_PERMITE_HTTP);
+        const formatoOk = permiteHttp ? /^https?:\/\/[^\s\/]+/i.test(val) : /^https:\/\/[^\s\/]+/i.test(val);
+        if (!formatoOk) {
+          msg.innerHTML = permiteHttp
+            ? `<p class="error-msg">Debe empezar por https:// o http://</p>`
+            : `<p class="error-msg">Debe empezar por https:// (ej. https://ordersync.onrender.com)</p>`;
           return;
         }
+
+        btnGuardar.disabled = true;
+        msg.innerHTML = `<p class="success-msg">⏳ Probando conexión… (si el servidor estaba inactivo puede tardar hasta un minuto)</p>`;
         try {
-          if (val) localStorage.setItem("ordersync_api_url", val);
-          else localStorage.removeItem("ordersync_api_url");
-          msg.innerHTML = `<p class="success-msg">✅ Servidor guardado. Recargando...</p>`;
-          setTimeout(() => location.reload(), 500);
+          const ctrl = new AbortController();
+          const limite = setTimeout(() => ctrl.abort(), 75000);
+          const res = await fetch(`${val}/healthz`, { signal: ctrl.signal, cache: "no-store" });
+          clearTimeout(limite);
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) throw new Error("respuesta inesperada");
+
+          localStorage.setItem("ordersync_api_url", val);
+          // Al cambiar de servidor la sesión anterior deja de servir
+          ["authToken", "usuarioActual", "userType", "usuarioId", "usuarioNombre", "esSuperAdmin"].forEach(k => localStorage.removeItem(k));
+          msg.innerHTML = `<p class="success-msg">✅ Conectado con el servidor. Recargando...</p>`;
+          setTimeout(() => location.reload(), 600);
         } catch (_) {
-          msg.innerHTML = `<p class="error-msg">No se pudo guardar la URL</p>`;
+          msg.innerHTML = `<p class="error-msg">❌ No se pudo conectar con ${escHtmlLogin(val)}. Revisa la dirección y tu internet, y vuelve a intentarlo.</p>`;
+          btnGuardar.disabled = false;
         }
       });
     })();

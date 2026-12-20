@@ -4,9 +4,9 @@ import re
 import time
 from typing import Any
 
-from fastapi import APIRouter, Depends, Query, Request, UploadFile
+from fastapi import APIRouter, Depends, Query, Request
 
-from backend.config import ROOT_DIR
+from backend.archivos import borrar_archivo, es_archivo_subido, guardar_archivo
 from backend.db import execute, fetch_all, fetch_one, get_db, transaction
 from backend.inventory_utils import cantidad_a_unidad
 from backend.security import ApiError, requiere_rol, requiere_sesion, verificar_csrf
@@ -129,7 +129,7 @@ async def recetas_post(
         if not producto:
             raise ApiError("Producto no especificado")
         archivo = form.get("imagen")
-        if not isinstance(archivo, UploadFile) or not archivo.filename:
+        if not es_archivo_subido(archivo):
             raise ApiError("No se recibió ninguna imagen válida")
         contenido = await archivo.read()
         if len(contenido) > 5 * 1024 * 1024:
@@ -138,14 +138,12 @@ async def recetas_post(
         if not ext:
             raise ApiError("Solo se permiten imágenes JPG, PNG, WEBP o GIF")
 
-        carpeta = ROOT_DIR / "imagenes" / "productos"
-        carpeta.mkdir(parents=True, exist_ok=True)
         limpio = re.sub(r"[^a-z0-9]", "_", producto, flags=re.IGNORECASE)
         nombre_archivo = f"{limpio}_{int(time.time())}.{ext}"
-        (carpeta / nombre_archivo).write_bytes(contenido)
+        ruta = guardar_archivo(conn, f"imagenes/productos/{nombre_archivo}", ext, contenido)
         return {
             "success": True,
-            "imagen_url": f"imagenes/productos/{nombre_archivo}",
+            "imagen_url": ruta,
             "mensaje": "Imagen subida correctamente",
         }
 
@@ -162,6 +160,9 @@ async def recetas_post(
             raise ApiError("Producto no especificado")
         _rechazar_envasado(conn, producto)
         nombre_mostrar = str(body.get("nombre_mostrar") or "").strip() or None
+        imagen_nueva = str(body.get("imagen_url") or "").strip()
+        previa = fetch_one(conn, "SELECT imagen_url FROM productos_info WHERE nombre_producto = %s", (producto,))
+        imagen_previa = str((previa or {}).get("imagen_url") or "")
         execute(
             conn,
             "INSERT INTO productos_info (nombre_producto, nombre_mostrar, descripcion, imagen_url, precio, categoria) "
@@ -172,11 +173,17 @@ async def recetas_post(
                 producto,
                 nombre_mostrar,
                 str(body.get("descripcion") or "").strip(),
-                str(body.get("imagen_url") or "").strip(),
+                imagen_nueva,
                 float(body.get("precio") or 0),
                 str(body.get("categoria") or "").strip(),
             ),
         )
+        if (
+            imagen_previa.startswith("imagenes/productos/")
+            and imagen_previa != imagen_nueva
+            and not fetch_one(conn, "SELECT id FROM productos_info WHERE imagen_url = %s LIMIT 1", (imagen_previa,))
+        ):
+            borrar_archivo(conn, imagen_previa)
         return {"success": True}
 
     if action == "renombrar_producto":
