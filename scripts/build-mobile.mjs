@@ -1,11 +1,17 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import entornoMovil from "./mobile-env.cjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const WWW = path.join(ROOT, "www");
-const API_URL = (process.env.ORDERSYNC_API_URL || "").trim().replace(/\/+$/, "");
+const { apiUrl: API_URL, permiteHttp: PERMITE_HTTP } = entornoMovil.leerEntornoMovil();
+
+if (API_URL && !/^https?:\/\/[^\s/]+/i.test(API_URL)) {
+  console.error(`ORDERSYNC_API_URL no es válida: "${API_URL}". Debe ser como https://ordersync.onrender.com`);
+  process.exit(1);
+}
 
 function resetDir(dir) {
   fs.rmSync(dir, { recursive: true, force: true });
@@ -65,7 +71,7 @@ copyDir(path.join(ROOT, "js"), path.join(WWW, "js"));
 // 4. Escribir URL del backend para el APK (si se definió ORDERSYNC_API_URL)
 fs.writeFileSync(
   path.join(WWW, "js", "api-config.js"),
-  `window.ORDERSYNC_API_URL = ${JSON.stringify(API_URL)};\n`,
+  `window.ORDERSYNC_API_URL = ${JSON.stringify(API_URL)};\nwindow.ORDERSYNC_PERMITE_HTTP = ${PERMITE_HTTP};\n`,
   "utf8"
 );
 
@@ -80,4 +86,5 @@ copyDir(path.join(ROOT, "imagenes"), path.join(WWW, "imagenes"), (srcPath, entry
 });
 
 console.log(`Bundle móvil generado en ${WWW}`);
-console.log(`ORDERSYNC_API_URL=${API_URL || "(no fijada; configurable desde la pantalla de login)"}`);
+console.log(`ORDERSYNC_API_URL=${API_URL || "(no fijada; el APK la pedirá en la pantalla de login)"}`);
+console.log(`Servidores http:// permitidos: ${PERMITE_HTTP ? "SÍ (APK de pruebas en red local)" : "no (solo https://)"}`);

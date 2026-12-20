@@ -41,10 +41,10 @@ function etiquetaUnidadMedida(codigo) {
 // ruptura de botones cuando un nombre contiene comillas o < >)
 function esc(valor) {
     return String(valor ?? '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
 }
 
@@ -439,8 +439,9 @@ function abrirModalInfo(nombreProducto) {
 
         document.getElementById('modalImagenUrl').addEventListener('input', function() {
             const prev = document.getElementById('modalImagenPreview');
+            const src = window.resolverUrlServidor ? window.resolverUrlServidor(this.value) : this.value;
             prev.innerHTML = this.value
-                ? `<img src="${this.value}" alt="preview"
+                ? `<img src="${esc(src)}" alt="preview"
                         style="max-width:180px; max-height:140px; border-radius:8px;
                                border:2px solid var(--border); margin-top:4px;"
                         onerror="this.style.display='none'">`

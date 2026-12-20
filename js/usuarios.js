@@ -466,14 +466,11 @@ function exportarCSV() {
   ]);
 
   const csv  = [cabeceras, ...filas].map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
-  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement("a");
-  a.href     = url;
-  a.download = `usuarios_${new Date().toISOString().split("T")[0]}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
-  mostrarToast("success", "✅ CSV exportado");
+  const nombre = `usuarios_${new Date().toISOString().split("T")[0]}.csv`;
+  // Web: descarga el archivo. APK: lo guarda y abre "Compartir" (Drive, WhatsApp, correo...)
+  window.guardarArchivoTexto(nombre, "\uFEFF" + csv, "text/csv;charset=utf-8")
+    .then(r => { if (r !== "cancelado") mostrarToast("success", "✅ CSV exportado"); })
+    .catch(() => mostrarToast("error", "No se pudo exportar el CSV"));
 }
 
 // ================================================

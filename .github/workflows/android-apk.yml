@@ -1,29 +1,42 @@
 name: Build Android APK
 
+# Compila el APK de OrderSync en la nube (no hace falta Android Studio).
+# Se lanza a mano: pestaña Actions → "Build Android APK" → Run workflow. Guía: MOBILE_APK.md
 on:
   workflow_dispatch:
     inputs:
       api_url:
-        description: "URL pública HTTPS del backend FastAPI (ej. https://ordersync-api.onrender.com)"
+        description: "URL HTTPS del backend, la misma de la versión web (ej. https://ordersync.onrender.com). Vacía = la app la pide al iniciar sesión"
         required: false
         default: ""
+      permitir_http:
+        description: "APK de PRUEBAS: permitir un servidor http:// de la red local"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    env:
+      # La URL también puede guardarse como variable del repositorio (Settings → Variables → ORDERSYNC_API_URL)
+      ORDERSYNC_API_URL: ${{ inputs.api_url || vars.ORDERSYNC_API_URL || '' }}
+      ORDERSYNC_ALLOW_HTTP: ${{ inputs.permitir_http && 'true' || 'false' }}
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "npm"
 
       - name: Setup Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: "temurin"
           java-version: "17"
@@ -31,24 +44,50 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
-      - name: Build web bundle and sync Capacitor Android
-        env:
-          ORDERSYNC_API_URL: ${{ inputs.api_url || vars.ORDERSYNC_API_URL || '' }}
+      - name: Build web bundle
         run: |
+          if [ -z "$ORDERSYNC_API_URL" ]; then
+            echo "::warning::No se indicó api_url: el APK pedirá la dirección del servidor en la pantalla de inicio de sesión."
+          fi
           npm run mobile:prepare
-          if [ ! -d "android" ]; then
+
+      - name: Create Android project, plugins and icons
+        run: |
+          if [ ! -d android ]; then
             npx cap add android
           fi
           npx cap sync android
+          npm run mobile:icons
 
-      - name: Build Debug APK
+      - name: Set app version
+        run: |
+          sed -i -E "s/versionCode [0-9]+/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"2.1.${{ github.run_number }}\"/" android/app/build.gradle
+          grep -E "versionCode|versionName" android/app/build.gradle
+
+      - name: Restore signing key (optional)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          mkdir -p "$HOME/.android"
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | tr -d '\r\n\t ' | base64 -d > "$HOME/.android/debug.keystore"
+            echo "Firma fija restaurada: el APK nuevo se puede instalar encima del anterior."
+          else
+            echo "::warning::Sin el secreto ANDROID_DEBUG_KEYSTORE_BASE64 cada APK sale con una firma distinta: desinstala la versión anterior antes de instalar la nueva (ver MOBILE_APK.md)."
+          fi
+
+      - name: Build APK
         working-directory: android
         run: |
+          # Gradle (AGP) firma con ANDROID_USER_HOME/debug.keystore: la carpeta donde se restauró la firma
+          export ANDROID_USER_HOME="$HOME/.android"
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/OrderSync-${{ github.run_number }}.apk"
 
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
         with:
-          name: ordersync-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: OrderSync-apk-${{ github.run_number }}
+          path: OrderSync-${{ github.run_number }}.apk
+          if-no-files-found: error

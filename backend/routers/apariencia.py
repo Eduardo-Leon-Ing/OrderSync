@@ -4,10 +4,10 @@ import re
 import time
 from typing import Any
 
-from fastapi import APIRouter, Depends, Query, Request, UploadFile
+from fastapi import APIRouter, Depends, Query, Request
 
 from backend.apariencia_config import CAMPOS, SECCIONES
-from backend.config import ROOT_DIR
+from backend.archivos import borrar_archivo, es_archivo_subido, guardar_archivo
 from backend.db import execute, fetch_all, get_db
 from backend.security import ApiError, requiere_rol, requiere_sesion, verificar_csrf
 
@@ -46,9 +46,9 @@ def _guardar_valor(conn: Any, clave: str, valor: str | None) -> None:
         )
 
 
-def _borrar_imagen_subida(ruta: str | None) -> None:
+def _borrar_imagen_subida(conn: Any, ruta: str | None) -> None:
     if ruta and ruta.startswith(f"{CARPETA_SITIO}/"):
-        (ROOT_DIR / ruta).unlink(missing_ok=True)
+        borrar_archivo(conn, ruta)
 
 
 def _detectar_ext(data: bytes, es_favicon: bool) -> str | None:
@@ -106,7 +106,7 @@ async def guardar_apariencia(request: Request, conn: Any = Depends(get_db)):
         tipo = c["tipo"]
         if tipo in ("imagen", "favicon"):
             archivo = form.get(clave)
-            if isinstance(archivo, UploadFile) and archivo.filename:
+            if es_archivo_subido(archivo):
                 contenido = await archivo.read()
                 es_favicon = tipo == "favicon"
                 max_bytes = 512 * 1024 if es_favicon else 4 * 1024 * 1024
@@ -146,18 +146,16 @@ async def guardar_apariencia(request: Request, conn: Any = Depends(get_db)):
             extra={"errores": errores},
         )
 
-    carpeta = ROOT_DIR / CARPETA_SITIO
-    carpeta.mkdir(parents=True, exist_ok=True)
     ts = int(time.time())
     for clave, (contenido, ext) in subidas.items():
         nombre = f"{clave}_{ts}.{ext}"
-        (carpeta / nombre).write_bytes(contenido)
-        _borrar_imagen_subida(actuales.get(clave))
-        cambios[clave] = f"{CARPETA_SITIO}/{nombre}"
+        cambios[clave] = guardar_archivo(conn, f"{CARPETA_SITIO}/{nombre}", ext, contenido)
+        if actuales.get(clave) != cambios[clave]:
+            _borrar_imagen_subida(conn, actuales.get(clave))
 
     for clave, valor in cambios.items():
         if valor is None and CAMPOS[clave]["tipo"] in ("imagen", "favicon"):
-            _borrar_imagen_subida(actuales.get(clave))
+            _borrar_imagen_subida(conn, actuales.get(clave))
         _guardar_valor(conn, clave, valor)
 
     return {"success": True, "mensaje": "✅ Cambios guardados. Ya se ven en el sitio."}

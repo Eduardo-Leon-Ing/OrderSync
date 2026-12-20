@@ -4,15 +4,16 @@ import re
 import time
 from typing import Any
 
-from fastapi import APIRouter, Depends, File, Query, Request, UploadFile
+from fastapi import APIRouter, Depends, Query, Request
 
-from backend.config import ROOT_DIR
+from backend.archivos import borrar_archivo, es_archivo_subido, guardar_archivo
 from backend.db import execute, fetch_all, fetch_one, get_db
 from backend.security import (
     ApiError,
     codigo_valido,
     crear_token_sesion,
     datos_sesion,
+    error_longitud_password,
     es_superadmin,
     hash_password,
     password_valida,
@@ -48,7 +49,7 @@ def _error_credenciales(usuario: str, password: str, confirmar: str) -> str | No
         return "Las contraseñas no coinciden"
     if len(password) < 6:
         return "La contraseña debe tener al menos 6 caracteres"
-    return None
+    return error_longitud_password(password)
 
 
 def _proteger_superadmin(conn: Any, yo: dict[str, Any], id_objetivo: int) -> dict[str, Any]:
@@ -128,12 +129,14 @@ async def usuarios_api(
 
         request.session.clear()
         request.session["usuario_id"] = int(cuenta["id"])
+        # Se relee la fila: password_valida() pudo actualizar un hash SHA-256 antiguo a bcrypt
         u = fetch_one(
             conn,
-            "SELECT id, usuario, tipo, nombre, telefono, direccion FROM usuarios WHERE id = %s",
+            "SELECT id, usuario, tipo, nombre, telefono, direccion, password FROM usuarios WHERE id = %s",
             (int(cuenta["id"]),),
         )
-        return {"success": True, "token": crear_token_sesion(int(cuenta["id"])), **datos_sesion(u)}
+        token = crear_token_sesion(int(u["id"]), str(u.pop("password") or ""))
+        return {"success": True, "token": token, **datos_sesion(u)}
 
     if action == "logout":
         request.session.clear()
@@ -147,7 +150,7 @@ async def usuarios_api(
         u = requiere_sesion(request, conn)
         form = await request.form()
         foto = form.get("foto")
-        if not isinstance(foto, UploadFile):
+        if not es_archivo_subido(foto):
             raise ApiError("No se recibió ninguna foto válida")
         contenido = await foto.read()
         if len(contenido) > 3 * 1024 * 1024:
@@ -156,17 +159,14 @@ async def usuarios_api(
         if not ext:
             raise ApiError("Formato no permitido. Usa JPG, PNG, WEBP o GIF")
 
-        carpeta = ROOT_DIR / "imagenes" / "perfiles"
-        carpeta.mkdir(parents=True, exist_ok=True)
         seguro = re.sub(r"[^a-zA-Z0-9_-]", "_", u["usuario"])
         nombre_archivo = f"{seguro}_{int(time.time())}.{ext}"
-        (carpeta / nombre_archivo).write_bytes(contenido)
+        ruta = guardar_archivo(conn, f"imagenes/perfiles/{nombre_archivo}", ext, contenido)
 
         foto_anterior = u.get("foto_perfil") or ""
-        if foto_anterior.startswith("imagenes/perfiles/"):
-            (ROOT_DIR / foto_anterior).unlink(missing_ok=True)
+        if foto_anterior != ruta:
+            borrar_archivo(conn, foto_anterior)
 
-        ruta = f"imagenes/perfiles/{nombre_archivo}"
         execute(conn, "UPDATE usuarios SET foto_perfil = %s WHERE id = %s", (ruta, int(u["id"])))
         return {"success": True, "mensaje": "Foto actualizada", "foto_perfil": ruta}
 
@@ -199,13 +199,21 @@ async def usuarios_api(
             raise ApiError("Las contraseñas nuevas no coinciden")
         if len(nueva) < 6:
             raise ApiError("La nueva contraseña debe tener al menos 6 caracteres")
+        if err := error_longitud_password(nueva):
+            raise ApiError(err)
 
         row = fetch_one(conn, "SELECT password FROM usuarios WHERE id = %s", (int(u["id"]),))
         if not row or not password_valida(conn, int(u["id"]), row["password"], actual):
             raise ApiError("La contraseña actual es incorrecta")
 
-        execute(conn, "UPDATE usuarios SET password = %s WHERE id = %s", (hash_password(nueva), int(u["id"])))
-        return {"success": True, "mensaje": "Contraseña actualizada correctamente"}
+        nuevo_hash = hash_password(nueva)
+        execute(conn, "UPDATE usuarios SET password = %s WHERE id = %s", (nuevo_hash, int(u["id"])))
+        # Los tokens anteriores dejan de valer: se entrega uno nuevo para que el APK siga con la sesión abierta
+        return {
+            "success": True,
+            "mensaje": "Contraseña actualizada correctamente",
+            "token": crear_token_sesion(int(u["id"]), nuevo_hash),
+        }
 
     if action == "historial_compras":
         u = requiere_sesion(request, conn)
@@ -311,6 +319,10 @@ async def usuarios_api(
         nueva = str(body.get("nueva_password") or "").strip()
         if len(nueva) < 6:
             raise ApiError("La contraseña debe tener al menos 6 caracteres")
+        if err := error_longitud_password(nueva):
+            raise ApiError(err)
+        if id_obj == int(yo["id"]):
+            raise ApiError("Para cambiar tu propia contraseña usa la opción Cambiar contraseña de tu perfil")
         _proteger_superadmin(conn, yo, id_obj)
         execute(conn, "UPDATE usuarios SET password = %s WHERE id = %s", (hash_password(nueva), id_obj))
         return {"success": True, "mensaje": "Contraseña reseteada correctamente"}

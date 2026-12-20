@@ -19,6 +19,7 @@ OrderSync centraliza en un solo sistema la operación comercial y administrativa
 - **Backend:** Python 3.10+, FastAPI, Uvicorn, PyMySQL, Bcrypt (`backend/`).
 - **Frontend:** HTML5, CSS3 (`styles.css`) y JavaScript modular (`js/app.js`, `js/carrito.js`). FastAPI sirve directamente los archivos estáticos del frontend.
 - **Base de datos:** MySQL 8.0+ / MariaDB (`SQL/`).
+- **App Android (APK):** Capacitor 6 empaqueta el mismo frontend; se compila en GitHub Actions y usa el mismo backend y la misma base que la web ([MOBILE_APK.md](MOBILE_APK.md)).
 
 ---
 
@@ -49,6 +50,8 @@ OrderSync centraliza en un solo sistema la operación comercial y administrativa
      - Si usas **MySQL 8.0+** (como Laragon): ejecuta `SQL/actualizacion_mysql8.sql`
      - Si usas **MariaDB**: ejecuta `SQL/actualizacion_2026_10.sql`
 
+> **Base en la nube (Aiven, Railway, RDS):** importa únicamente `SQL/ordersync_cloud.sql` (compatible con `sql_require_primary_key=ON`). Es la base que comparten la web publicada y el APK: ver [MOBILE_APK.md](MOBILE_APK.md).
+
 ---
 
 ### 2. Configurar variables de entorno (`.env`)
@@ -69,14 +72,17 @@ DB_PASSWORD=
 DB_NOMBRE=ordersync
 DB_SSL=false
 
-# Códigos para registrar/iniciar sesión como Admin o Empleado
-CODIGO_ADMIN=admin2026
-CODIGO_EMPLEADO=emp2026
+# Códigos para registrar/iniciar sesión como Admin o Empleado (elige los tuyos, largos y privados)
+CODIGO_ADMIN=tu-codigo-admin-privado
+CODIGO_EMPLEADO=tu-codigo-empleado-privado
 
-# Clave secreta para firmar las cookies de sesión
-SECRET_KEY=cambia-esta-clave-secreta-en-produccion
+# Clave secreta para firmar sesiones y tokens del APK (mínimo 32 caracteres)
+#   py -c "import secrets; print(secrets.token_urlsafe(48))"
+SECRET_KEY=pega-aqui-la-clave-generada
 HTTPS=false
 ```
+
+> En producción (`HTTPS=true`) el servidor **no arranca** si `SECRET_KEY` falta o es la de ejemplo. Nunca publiques los códigos ni la clave reales.
 
 *(Si usas una base en la nube que requiera conexión segura, cambia `DB_SSL=true` y coloca el `DB_HOST`, `DB_PORT`, `DB_USUARIO` y `DB_PASSWORD` de tu proveedor).*
 
@@ -125,10 +131,20 @@ UPDATE usuarios SET tipo = 'superadmin' WHERE usuario = 'TU_USUARIO';
 - Sesiones firmadas en servidor (`SessionMiddleware`) y validación de roles (`usuario`, `empleado`, `admin`, `superadmin`).
 - Contraseñas cifradas con `bcrypt` (actualización automática desde hashes SHA-256 heredados).
 - Protección CSRF mediante encabezado `X-Requested-With: XMLHttpRequest`.
-- Exclusión de credenciales privadas (`.env`) y archivos subidos mediante `.gitignore`.
+- App Android: token Bearer firmado que deja de valer si cambia la contraseña del usuario.
+- El servidor solo publica archivos del frontend (`.html`, `.css`, `.js`, imágenes); `.env`, `SQL/`, `backend/` y demás devuelven 404.
+- Imágenes subidas guardadas en la base de datos (tabla `archivos_subidos`), compartidas por web y APK.
+- Exclusión de credenciales privadas (`.env`, firma del APK) mediante `.gitignore`.
 
 ---
 
 ## Versión móvil Android (APK)
 
-OrderSync incluye soporte para empaquetado Android con **Capacitor** conectado al mismo backend FastAPI y base de datos MySQL en la nube. Consulta la guía completa en [MOBILE_APK.md](MOBILE_APK.md).
+OrderSync tiene **dos versiones que comparten los mismos datos**:
+
+| Versión | Cómo se usa | Se conecta a |
+|---|---|---|
+| **Web** | Navegador, en la URL del servidor (ej. `https://ordersync.onrender.com`) | Backend FastAPI → MySQL |
+| **APK Android** | App instalada en el teléfono (Capacitor) | El **mismo** backend → la **misma** MySQL |
+
+El teléfono nunca se conecta directo a MySQL: siempre pasa por el backend. Guía paso a paso (base en la nube, despliegue en Render y compilación del APK con GitHub Actions) en [MOBILE_APK.md](MOBILE_APK.md).

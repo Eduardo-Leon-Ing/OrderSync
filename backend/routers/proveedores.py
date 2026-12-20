@@ -5,7 +5,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, Query, Request
 
 from backend.db import execute, fetch_all, get_db
-from backend.security import ApiError, requiere_rol, requiere_sesion, verificar_csrf
+from backend.security import ApiError, nulo, requiere_rol, requiere_sesion, verificar_csrf
 
 router = APIRouter(dependencies=[Depends(verificar_csrf)])
 
@@ -40,7 +40,7 @@ async def crear_proveedor(request: Request, conn: Any = Depends(get_db)):
             proveedor,
             concepto,
             monto,
-            str(body.get("fecha_vencimiento") or "").strip(),
+            nulo(body.get("fecha_vencimiento")),
             str(body.get("estado") or "pendiente").strip(),
             str(body.get("categoria") or "insumos").strip(),
             str(body.get("telefono") or "").strip(),
@@ -68,7 +68,7 @@ async def editar_proveedor(request: Request, conn: Any = Depends(get_db)):
             str(body.get("proveedor") or "").strip(),
             str(body.get("concepto") or "").strip(),
             float(body.get("monto") or 0),
-            str(body.get("fecha_vencimiento") or "").strip(),
+            nulo(body.get("fecha_vencimiento")),
             str(body.get("estado") or "pendiente").strip(),
             str(body.get("categoria") or "insumos").strip(),
             str(body.get("telefono") or "").strip(),

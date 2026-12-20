@@ -128,6 +128,7 @@ async function cambiarPassword(usuario) {
         const result = await res.json();
 
         if(result.success) {
+            if (result.token && localStorage.getItem("authToken")) localStorage.setItem("authToken", result.token);
             mostrarMsg("passwordMsg", "success", "✅ Contraseña cambiada correctamente");
             document.getElementById("passwordForm").reset();
         } else {
