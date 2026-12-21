@@ -1,0 +1,60 @@
+name: Build Windows EXE
+
+# Compila OrderSync para Windows (Electron) en la nube: instalador y versión portable.
+# Se lanza a mano: pestaña Actions → "Build Windows EXE" → Run workflow. Guía: DESKTOP_EXE.md
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: "URL HTTPS del backend, la misma de la versión web (ej. https://ordersync.onrender.com). Vacía = la app la pide al abrirse"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    env:
+      # La URL también puede guardarse como variable del repositorio (Settings → Variables → ORDERSYNC_API_URL)
+      ORDERSYNC_API_URL: ${{ inputs.api_url || vars.ORDERSYNC_API_URL || '' }}
+      # Sin certificado de firma de código: no buscar uno
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Build installer and portable EXE
+        run: |
+          URL="${ORDERSYNC_API_URL%/}"
+          if [ -z "$URL" ]; then
+            echo "::warning::No se indicó api_url: la app pedirá la dirección del servidor al abrirse."
+          fi
+          npx electron-builder --win --x64 --publish never \
+            "-c.extraMetadata.ordersyncApiUrl=$URL" \
+            "-c.extraMetadata.version=2.1.${{ github.run_number }}"
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v7
+        with:
+          name: OrderSync-windows-${{ github.run_number }}
+          path: |
+            desktop/dist/OrderSync-Setup-*.exe
+            desktop/dist/OrderSync-Portable-*.exe
+          if-no-files-found: error
