@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'" />
+  <title>OrderSync</title>
+  <link rel="stylesheet" href="inicio.css" />
+</head>
+<body>
+  <main class="tarjeta">
+    <h1 class="marca">ORDER <span>SYNC</span></h1>
+
+    <!-- Conectando: el servidor puede estar despertando (plan gratuito de Render) -->
+    <section id="conectando" hidden>
+      <div class="girador" aria-hidden="true"></div>
+      <h2>Conectando con el servidor…</h2>
+      <p class="url" data-url></p>
+      <p class="nota">Si nadie lo ha usado en un rato, el servidor puede tardar hasta un minuto en despertar.</p>
+      <div class="acciones">
+        <button type="button" class="secundario" data-accion="configurar">Cambiar servidor</button>
+      </div>
+    </section>
+
+    <!-- Error de conexión -->
+    <section id="error" hidden>
+      <h2>No se pudo conectar</h2>
+      <p class="url" data-url></p>
+      <p class="nota" id="motivo"></p>
+      <div class="acciones">
+        <button type="button" data-accion="reintentar">Reintentar</button>
+        <button type="button" class="secundario" data-accion="configurar">Cambiar servidor</button>
+      </div>
+    </section>
+
+    <!-- Configurar la dirección del servidor -->
+    <section id="configurar" hidden>
+      <h2>Servidor de OrderSync</h2>
+      <p class="nota">Escribe la misma dirección de la versión web, por ejemplo <code>https://ordersync-xxxx.onrender.com</code>.</p>
+      <form id="formServidor" novalidate>
+        <input id="campoServidor" type="url" placeholder="https://…" autocomplete="url" spellcheck="false" required />
+        <p class="aviso" id="avisoServidor" role="alert"></p>
+        <div class="acciones">
+          <button type="submit">Guardar y conectar</button>
+          <button type="button" class="secundario" id="btnCancelar" data-accion="cancelar" hidden>Cancelar</button>
+        </div>
+      </form>
+    </section>
+  </main>
+  <script src="inicio.js"></script>
+</body>
+</html>

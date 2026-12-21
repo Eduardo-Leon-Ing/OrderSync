@@ -26,3 +26,7 @@ firma-android/
 *.keystore
 *.jks
 ANDROID_DEBUG_KEYSTORE_BASE64*.txt
+
+# App de escritorio (Electron): dependencias y ejecutables generados
+desktop/node_modules/
+desktop/dist/

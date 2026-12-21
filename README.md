@@ -20,6 +20,7 @@ OrderSync centraliza en un solo sistema la operación comercial y administrativa
 - **Frontend:** HTML5, CSS3 (`styles.css`) y JavaScript modular (`js/app.js`, `js/carrito.js`). FastAPI sirve directamente los archivos estáticos del frontend.
 - **Base de datos:** MySQL 8.0+ / MariaDB (`SQL/`).
 - **App Android (APK):** Capacitor 6 empaqueta el mismo frontend; se compila en GitHub Actions y usa el mismo backend y la misma base que la web ([MOBILE_APK.md](MOBILE_APK.md)).
+- **App de Windows (.exe):** Electron abre la misma versión web publicada en una ventana de escritorio, con instalador y versión portable; se compila en GitHub Actions ([DESKTOP_EXE.md](DESKTOP_EXE.md)).
 
 ---
 

@@ -1,0 +1,54 @@
+{
+  "name": "ordersync-desktop",
+  "productName": "OrderSync",
+  "version": "2.1.0",
+  "description": "OrderSync para Windows (Electron): abre la versión web con el mismo backend y la misma base de datos",
+  "author": "OrderSync",
+  "private": true,
+  "main": "main.js",
+  "ordersyncApiUrl": "",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64 --publish never"
+  },
+  "build": {
+    "appId": "com.ordersync.desktop",
+    "productName": "OrderSync",
+    "copyright": "OrderSync",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "paginas/**",
+      "package.json"
+    ],
+    "win": {
+      "icon": "../assets/logo.png",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "OrderSync",
+      "artifactName": "OrderSync-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "OrderSync-Portable-${version}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}
