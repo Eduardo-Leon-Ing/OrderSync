@@ -139,6 +139,11 @@ Las métricas siguientes se obtuvieron del historial de Git y de las exportacion
 
 Las comparaciones deben leerse con precaución. El archivo local `sonar-project.properties` excluye algunas carpetas que sí aparecen en los resultados del análisis automático. Además, se eliminaron o modificaron archivos durante el proceso. Por tanto, el cambio de cifras refleja el resultado de los análisis disponibles y no demuestra por sí solo que todos los hallazgos iniciales se resolvieran mediante correcciones individuales.
 
+### 2.4.4. Informe detallado de los escaneos
+
+El archivo [ANEXO_ESCANEOS_SONARCLOUD.md](ANEXO_ESCANEOS_SONARCLOUD.md) complementa este reporte con los seis análisis históricos disponibles, la relación de sus métricas, un inventario individual de 118 hallazgos intermedios y la lista de 79 archivos incluidos en una consulta de componentes. El anexo también precisa las correcciones registradas y las limitaciones para reconstruir los 327 hallazgos iniciales.
+
+Los resultados documentados corresponden a las exportaciones disponibles del 20 de diciembre de 2026. Si se realizan análisis posteriores, se debe actualizar la evidencia y este reporte.
 ## Referencias para integrar al documento grupal
 
 [1] ISO, “ISO 9001:2026 — Quality management systems — Requirements.” [En línea]. Disponible en: https://www.iso.org/standard/9001. [Consultado: 20-dic-2026].
