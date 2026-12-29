@@ -1,0 +1,133 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="components" name="Componentes UML">
+    <mxGraphModel page="1" pageWidth="1500" pageHeight="1230" grid="1" gridSize="10">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="OrderSync | Diagrama UML de componentes" style="html=1;whiteSpace=wrap;fontSize=14;text;align=center;fontSize=24;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="30" y="10" width="1440" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="presentation" value="CAPA DE PRESENTACIÓN" style="html=1;whiteSpace=wrap;fontSize=14;rounded=0;verticalAlign=top;align=left;spacing=12;fontStyle=1;fontSize=17;fillColor=#eaf2fc;strokeColor=#8799ad;" vertex="1" parent="1">
+          <mxGeometry x="40" y="65" width="1420" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="web" value="«component»&lt;br&gt;Interfaz web&lt;br&gt;HTML / CSS / JavaScript" style="html=1;whiteSpace=wrap;fontSize=14;shape=component;align=center;spacingRight=20;fillColor=#ffffff;strokeColor=#526477;" vertex="1" parent="1">
+          <mxGeometry x="105" y="120" width="340" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="android" value="«component»&lt;br&gt;Android&lt;br&gt;Capacitor" style="html=1;whiteSpace=wrap;fontSize=14;shape=component;align=center;spacingRight=20;fillColor=#ffffff;strokeColor=#526477;" vertex="1" parent="1">
+          <mxGeometry x="580" y="120" width="300" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="desktop" value="«component»&lt;br&gt;Windows&lt;br&gt;Electron" style="html=1;whiteSpace=wrap;fontSize=14;shape=component;align=center;spacingRight=20;fillColor=#ffffff;strokeColor=#526477;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="120" width="340" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="backend" value="CAPA DE APLICACIÓN — Python / FastAPI" style="html=1;whiteSpace=wrap;fontSize=14;rounded=0;verticalAlign=top;align=left;spacing=12;fontStyle=1;fontSize=17;fillColor=#edf5ee;strokeColor=#8799ad;" vertex="1" parent="1">
+          <mxGeometry x="40" y="275" width="1420" height="650" as="geometry" />
+        </mxCell>
+        <mxCell id="main" value="«component»&lt;br&gt;Servidor FastAPI&lt;br&gt;backend/main.py&lt;br&gt;API, sesiones y archivos estáticos" style="html=1;whiteSpace=wrap;fontSize=14;shape=component;align=center;spacingRight=20;fillColor=#ffffff;strokeColor=#526477;" vertex="1" parent="1">
+          <mxGeometry x="510" y="320" width="480" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="routers" value="Módulos funcionales — backend/routers/" style="html=1;whiteSpace=wrap;fontSize=14;rounded=0;verticalAlign=top;align=left;spacing=12;fontStyle=1;fontSize=17;fillColor=#ffffff;strokeColor=#8799ad;" vertex="1" parent="1">
+          <mxGeometry x="85" y="450" width="1330" height="215" as="geometry" />
+        </mxCell>
+        <mxCell id="r0" value="«component»&lt;br&gt;usuarios.py" style="html=1;whiteSpace=wrap;fontSize=14;shape=component;align=center;spacingRight=20;fillColor=#f4f8fc;strokeColor=#526477;" vertex="1" parent="1">
+          <mxGeometry x="110" y="495" width="230" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="r1" value="«component»&lt;br&gt;ventas.py" style="html=1;whiteSpace=wrap;fontSize=14;shape=component;align=center;spacingRight=20;fillColor=#f4f8fc;strokeColor=#526477;" vertex="1" parent="1">
+          <mxGeometry x="368" y="495" width="230" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="r2" value="«component»&lt;br&gt;domicilios.py" style="html=1;whiteSpace=wrap;fontSize=14;shape=component;align=center;spacingRight=20;fillColor=#f4f8fc;strokeColor=#526477;" vertex="1" parent="1">
+          <mxGeometry x="626" y="495" width="230" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="r3" value="«component»&lt;br&gt;inventario.py" style="html=1;whiteSpace=wrap;fontSize=14;shape=component;align=center;spacingRight=20;fillColor=#f4f8fc;strokeColor=#526477;" vertex="1" parent="1">
+          <mxGeometry x="884" y="495" width="230" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="r4" value="«component»&lt;br&gt;recetas.py" style="html=1;whiteSpace=wrap;fontSize=14;shape=component;align=center;spacingRight=20;fillColor=#f4f8fc;strokeColor=#526477;" vertex="1" parent="1">
+          <mxGeometry x="1142" y="495" width="230" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="r5" value="«component»&lt;br&gt;bebidas.py" style="html=1;whiteSpace=wrap;fontSize=14;shape=component;align=center;spacingRight=20;fillColor=#f4f8fc;strokeColor=#526477;" vertex="1" parent="1">
+          <mxGeometry x="110" y="570" width="230" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="r6" value="«component»&lt;br&gt;cartera.py" style="html=1;whiteSpace=wrap;fontSize=14;shape=component;align=center;spacingRight=20;fillColor=#f4f8fc;strokeColor=#526477;" vertex="1" parent="1">
+          <mxGeometry x="368" y="570" width="230" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="r7" value="«component»&lt;br&gt;proveedores.py" style="html=1;whiteSpace=wrap;fontSize=14;shape=component;align=center;spacingRight=20;fillColor=#f4f8fc;strokeColor=#526477;" vertex="1" parent="1">
+          <mxGeometry x="626" y="570" width="230" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="r8" value="«component»&lt;br&gt;apariencia.py" style="html=1;whiteSpace=wrap;fontSize=14;shape=component;align=center;spacingRight=20;fillColor=#f4f8fc;strokeColor=#526477;" vertex="1" parent="1">
+          <mxGeometry x="884" y="570" width="230" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="security" value="«component»&lt;br&gt;Seguridad&lt;br&gt;security.py" style="html=1;whiteSpace=wrap;fontSize=14;shape=component;align=center;spacingRight=20;fillColor=#ffffff;strokeColor=#526477;" vertex="1" parent="1">
+          <mxGeometry x="85" y="730" width="245" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory" value="«component»&lt;br&gt;Utilidades de inventario&lt;br&gt;inventory_utils.py" style="html=1;whiteSpace=wrap;fontSize=14;shape=component;align=center;spacingRight=20;fillColor=#ffffff;strokeColor=#526477;" vertex="1" parent="1">
+          <mxGeometry x="355" y="730" width="245" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="files" value="«component»&lt;br&gt;Gestión de archivos&lt;br&gt;archivos.py" style="html=1;whiteSpace=wrap;fontSize=14;shape=component;align=center;spacingRight=20;fillColor=#ffffff;strokeColor=#526477;" vertex="1" parent="1">
+          <mxGeometry x="625" y="730" width="245" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="appearance" value="«component»&lt;br&gt;Configuración visual&lt;br&gt;apariencia_config.py" style="html=1;whiteSpace=wrap;fontSize=14;shape=component;align=center;spacingRight=20;fillColor=#ffffff;strokeColor=#526477;" vertex="1" parent="1">
+          <mxGeometry x="895" y="730" width="245" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="config" value="«component»&lt;br&gt;Configuración&lt;br&gt;config.py" style="html=1;whiteSpace=wrap;fontSize=14;shape=component;align=center;spacingRight=20;fillColor=#ffffff;strokeColor=#526477;" vertex="1" parent="1">
+          <mxGeometry x="1165" y="730" width="245" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="db" value="«component»&lt;br&gt;Acceso a datos&lt;br&gt;db.py / PyMySQL" style="html=1;whiteSpace=wrap;fontSize=14;shape=component;align=center;spacingRight=20;fillColor=#ffffff;strokeColor=#526477;" vertex="1" parent="1">
+          <mxGeometry x="565" y="835" width="370" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="data" value="CAPA DE DATOS" style="html=1;whiteSpace=wrap;fontSize=14;rounded=0;verticalAlign=top;align=left;spacing=12;fontStyle=1;fontSize=17;fillColor=#fff3df;strokeColor=#8799ad;" vertex="1" parent="1">
+          <mxGeometry x="40" y="970" width="1420" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="mysql" value="«database»&lt;br&gt;MySQL / MariaDB&lt;br&gt;Esquema SQL y archivos subidos" style="html=1;whiteSpace=wrap;fontSize=14;shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#ffffff;strokeColor=#a58a56;" vertex="1" parent="1">
+          <mxGeometry x="550" y="1005" width="400" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="client0" value="HTTP / HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#526477;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="web" target="main">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="client1" value="HTTP / HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#526477;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="android" target="main">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="client2" value="HTTP / HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#526477;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="desktop" target="main">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="mainrouters" value="Registra routers" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#526477;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="main" target="routers">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="shared0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#526477;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="routers" target="security">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="shared1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#526477;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="routers" target="inventory">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="shared2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#526477;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="routers" target="files">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="shared3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#526477;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="routers" target="appearance">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="routersdb" value="Consultas y transacciones" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#526477;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="routers" target="db">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1430" y="680" />
+              <mxPoint x="1430" y="865" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="secdb" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#526477;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="security" target="db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="filesdb" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#526477;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="files" target="db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dbconfig" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#526477;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="db" target="config">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dbmysql" value="SQL / PyMySQL" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#526477;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="db" target="mysql">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note" value="Dependencias agrupadas para facilitar la lectura: todos los routers usan db.py y security.py; ventas, domicilios y recetas usan inventory_utils.py; apariencia, bebidas, recetas y usuarios usan archivos.py; apariencia usa apariencia_config.py. Las aplicaciones Android y Windows cargan la interfaz del servidor." style="html=1;whiteSpace=wrap;fontSize=14;shape=note;align=left;spacing=10;fillColor=#fff9e8;strokeColor=#b5a16c;" vertex="1" parent="1">
+          <mxGeometry x="60" y="1120" width="1380" height="80" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
