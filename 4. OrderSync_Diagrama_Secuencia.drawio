@@ -1,0 +1,221 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="Secuencia UML">
+    <mxGraphModel page="1" pageWidth="1600" pageHeight="1700" grid="1" gridSize="10">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="OrderSync | Diagrama UML de secuencia — Registro de venta" style="text;html=1;align=center;fontSize=23;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="15" width="1400" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="3" value="Empleado / administrador" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="80" width="210" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="4" value="" style="html=1;endArrow=none;dashed=1;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="125" y="140" as="sourcePoint" />
+            <mxPoint x="125" y="1450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5" value="Interfaz web&#10;js/ventas.js" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="270" y="80" width="210" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="6" value="" style="html=1;endArrow=none;dashed=1;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="375" y="140" as="sourcePoint" />
+            <mxPoint x="375" y="1450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7" value="API FastAPI&#10;ventas.py" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="520" y="80" width="210" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="8" value="" style="html=1;endArrow=none;dashed=1;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="625" y="140" as="sourcePoint" />
+            <mxPoint x="625" y="1450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9" value="Seguridad&#10;security.py" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="770" y="80" width="210" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="10" value="" style="html=1;endArrow=none;dashed=1;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="875" y="140" as="sourcePoint" />
+            <mxPoint x="875" y="1450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="11" value="Inventario&#10;inventory_utils.py" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="80" width="210" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="12" value="" style="html=1;endArrow=none;dashed=1;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1125" y="140" as="sourcePoint" />
+            <mxPoint x="1125" y="1450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="13" value="MySQL / MariaDB&#10;mediante db.py" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1270" y="80" width="210" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="14" value="" style="html=1;endArrow=none;dashed=1;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1375" y="140" as="sourcePoint" />
+            <mxPoint x="1375" y="1450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="15" value="Completar y enviar formulario" style="html=1;endArrow=open;dashed=0;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="125" y="180" as="sourcePoint" />
+            <mxPoint x="375" y="180" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="16" value="Validar datos en cliente; si hay errores, mostrar alerta y finalizar." style="shape=note;whiteSpace=wrap;html=1;fillColor=#fff2cc;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="265" y="200" width="220" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="17" value="POST /php/ventas_api.php (JSON)" style="html=1;endArrow=open;dashed=0;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="375" y="275" as="sourcePoint" />
+            <mxPoint x="625" y="275" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="18" value="verificar_csrf / requiere_sesion / requiere_rol" style="html=1;endArrow=open;dashed=0;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="625" y="320" as="sourcePoint" />
+            <mxPoint x="875" y="320" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="19" value="Autorización o ApiError" style="html=1;endArrow=open;dashed=1;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="875" y="365" as="sourcePoint" />
+            <mxPoint x="625" y="365" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="20" value="Si falla seguridad o validación: devolver error y finalizar. Validar venta y usuario opcional." style="shape=note;whiteSpace=wrap;html=1;fillColor=#fff2cc;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="520" y="385" width="210" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="21" value="stock_unidades_envasado()" style="html=1;endArrow=open;dashed=0;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="625" y="480" as="sourcePoint" />
+            <mxPoint x="1125" y="480" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="22" value="SELECT stock" style="html=1;endArrow=open;dashed=0;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1125" y="520" as="sourcePoint" />
+            <mxPoint x="1375" y="520" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="23" value="Stock o sin fila" style="html=1;endArrow=open;dashed=1;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1375" y="560" as="sourcePoint" />
+            <mxPoint x="1125" y="560" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="24" value="Unidades disponibles o None" style="html=1;endArrow=open;dashed=1;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1125" y="600" as="sourcePoint" />
+            <mxPoint x="625" y="600" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="25" value="opt [envasado con stock insuficiente]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#8292a4;verticalAlign=top;align=left;spacing=6;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="30" y="625" width="1480" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="26" value="ApiError; finalizar sin registrar" style="html=1;endArrow=open;dashed=1;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="625" y="680" as="sourcePoint" />
+            <mxPoint x="375" y="680" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="27" value="alt [validaciones correctas: transacción]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#8292a4;verticalAlign=top;align=left;spacing=6;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="30" y="735" width="1480" height="535" as="geometry" />
+        </mxCell>
+        <mxCell id="28" value="transaction(conn): autocommit(False)" style="html=1;endArrow=open;dashed=0;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="625" y="780" as="sourcePoint" />
+            <mxPoint x="1375" y="780" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="29" value="asegurar_producto()" style="html=1;endArrow=open;dashed=0;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="625" y="825" as="sourcePoint" />
+            <mxPoint x="1125" y="825" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="30" value="INSERT IGNORE productos_info" style="html=1;endArrow=open;dashed=0;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1125" y="865" as="sourcePoint" />
+            <mxPoint x="1375" y="865" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="31" value="INSERT INTO ventas" style="html=1;endArrow=open;dashed=0;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="625" y="910" as="sourcePoint" />
+            <mxPoint x="1375" y="910" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="32" value="stock_descontar(producto, cantidad)" style="html=1;endArrow=open;dashed=0;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="625" y="955" as="sourcePoint" />
+            <mxPoint x="1125" y="955" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="33" value="Consultar producto envasado o receta" style="html=1;endArrow=open;dashed=0;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1125" y="995" as="sourcePoint" />
+            <mxPoint x="1375" y="995" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="34" value="Envasado: descontar unidades si existe inventario_id. Preparado: recorrer ingredientes y convertir unidades." style="shape=note;whiteSpace=wrap;html=1;fillColor=#fff2cc;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="1010" width="230" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="35" value="UPDATE inventario (GREATEST(0, cantidad - descuento))" style="html=1;endArrow=open;dashed=0;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1125" y="1100" as="sourcePoint" />
+            <mxPoint x="1375" y="1100" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="36" value="Fin del descuento" style="html=1;endArrow=open;dashed=1;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1125" y="1140" as="sourcePoint" />
+            <mxPoint x="625" y="1140" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="37" value="commit()" style="html=1;endArrow=open;dashed=0;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="625" y="1180" as="sourcePoint" />
+            <mxPoint x="1375" y="1180" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="38" value="success: true; mensaje de confirmación" style="html=1;endArrow=open;dashed=1;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="625" y="1230" as="sourcePoint" />
+            <mxPoint x="375" y="1230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="39" value="alt [excepción dentro de la transacción]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#8292a4;verticalAlign=top;align=left;spacing=6;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="30" y="1280" width="1480" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="40" value="rollback(); restaurar autocommit" style="html=1;endArrow=open;dashed=0;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="625" y="1320" as="sourcePoint" />
+            <mxPoint x="1375" y="1320" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="41" value="Propagar error" style="html=1;endArrow=open;dashed=1;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="625" y="1360" as="sourcePoint" />
+            <mxPoint x="375" y="1360" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="42" value="Mostrar resultado / alerta" style="html=1;endArrow=open;dashed=1;strokeColor=#536579;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="375" y="1420" as="sourcePoint" />
+            <mxPoint x="125" y="1420" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="43" value="Fuente: js/ventas.js; backend/routers/ventas.py; backend/security.py; backend/inventory_utils.py; backend/db.py. Flujo simplificado de creación (no edición). La validación previa de stock solo aplica a envasados; no implica comprobación de suficiencia de ingredientes. En éxito, la interfaz también recarga las ventas." style="shape=note;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=14;align=left;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="70" y="1480" width="1450" height="85" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

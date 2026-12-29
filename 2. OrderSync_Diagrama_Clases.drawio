@@ -1,0 +1,110 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="Clases - dominio OrderSync" id="domain">
+    <mxGraphModel page="1" pageWidth="2100" pageHeight="1650" grid="1" gridSize="10">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="OrderSync | Diagrama UML de clases conceptuales" style="text;html=1;fontSize=26;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="30" y="15" width="2000" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="usuarios" value="Usuario&#10;«entidad» usuarios" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#52749a;fontStyle=1;fontSize=15;align=center;" vertex="1" parent="1">
+          <mxGeometry x="780" y="90" width="530" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="usuarios_attrs" value="- id: int {PK}&#10;- usuario: varchar(100)&#10;- password: varchar(255)&#10;- tipo: enum('usuario','empleado','admin','superadmin')&#10;- nombre: varchar(150) [0..1]&#10;- correo: varchar(150) [0..1]&#10;- telefono: varchar(30) [0..1]&#10;- direccion: varchar(255) [0..1]&#10;- foto_perfil: varchar(255) [0..1]&#10;- fecha_registro: timestamp" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#52749a;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="780" y="144" width="530" height="204" as="geometry" />
+        </mxCell>
+        <mxCell id="inventario" value="Inventario&#10;«entidad» inventario" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#52749a;fontStyle=1;fontSize=15;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1500" y="880" width="530" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="inventario_attrs" value="- id: int {PK}&#10;- Categoria: varchar(100) [0..1]&#10;- Ingrediente: varchar(150)&#10;- cantidad: double&#10;- Unidad: varchar(50) [0..1]&#10;- cantidad_receta: double&#10;- Unidad_receta: varchar(50) [0..1]&#10;- precio: double&#10;- Proveedor: varchar(150) [0..1]&#10;- Fecha_caducidad: date [0..1]&#10;- Observaciones: text [0..1]&#10;- Fecha_registro: timestamp" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#52749a;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="1500" y="934" width="530" height="244" as="geometry" />
+        </mxCell>
+        <mxCell id="productos_info" value="Producto&#10;«entidad» productos_info" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#52749a;fontStyle=1;fontSize=15;align=center;" vertex="1" parent="1">
+          <mxGeometry x="60" y="850" width="530" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="productos_info_attrs" value="- id: int {PK}&#10;- nombre_producto: varchar(150)&#10;- nombre_mostrar: varchar(150) [0..1]&#10;- descripcion: text [0..1]&#10;- imagen_url: varchar(500) [0..1]&#10;- precio: double&#10;- categoria: varchar(100) [0..1]&#10;- tipo: varchar(20)&#10;- inventario_id: int [0..1]" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#52749a;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="60" y="904" width="530" height="184" as="geometry" />
+        </mxCell>
+        <mxCell id="recetas" value="Receta&#10;«entidad» recetas" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#52749a;fontStyle=1;fontSize=15;align=center;" vertex="1" parent="1">
+          <mxGeometry x="780" y="930" width="530" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="recetas_attrs" value="- id: int {PK}&#10;- nombre_producto: varchar(150) {FK}&#10;- ingrediente_id: int {FK}&#10;- cantidad_receta: double&#10;- unidad_medida: varchar(50) [0..1]" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#52749a;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="780" y="984" width="530" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="pedidos_domicilio" value="PedidoDomicilio&#10;«entidad» pedidos_domicilio" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#52749a;fontStyle=1;fontSize=15;align=center;" vertex="1" parent="1">
+          <mxGeometry x="60" y="90" width="530" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="pedidos_domicilio_attrs" value="- id: int {PK}&#10;- id_usuario: int {FK} [0..1]&#10;- cliente: varchar(150)&#10;- telefono: varchar(30) [0..1]&#10;- direccion: varchar(255)&#10;- tipo_entrega: enum('domicilio','recoger')&#10;- referencia: varchar(255) [0..1]&#10;- metodo_pago: enum('efectivo','transferencia','tarjeta','nequi','daviplata')&#10;- observaciones: text [0..1]&#10;- total: double&#10;- estado: enum('preparacion','camino','entregado','cancelado')&#10;- repartidor: varchar(150) [0..1]&#10;- hora_salida: datetime [0..1]&#10;- hora_entrega: datetime [0..1]&#10;- venta_registrada: tinyint(1)&#10;- fecha: timestamp" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#52749a;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="60" y="144" width="530" height="324" as="geometry" />
+        </mxCell>
+        <mxCell id="detalle_pedido_domicilio" value="DetallePedido&#10;«entidad» detalle_pedido_domicilio" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#52749a;fontStyle=1;fontSize=15;align=center;" vertex="1" parent="1">
+          <mxGeometry x="60" y="590" width="530" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="detalle_pedido_domicilio_attrs" value="- id: int {PK}&#10;- id_pedido: int {FK}&#10;- producto: varchar(150) {FK}&#10;- cantidad: int&#10;- precio_unit: double&#10;- subtotal: double" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#52749a;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="60" y="644" width="530" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="ventas" value="Venta&#10;«entidad» ventas" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#52749a;fontStyle=1;fontSize=15;align=center;" vertex="1" parent="1">
+          <mxGeometry x="780" y="460" width="530" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="ventas_attrs" value="- id: int {PK}&#10;- id_usuario: int {FK} [0..1]&#10;- cliente: varchar(150)&#10;- producto: varchar(150) {FK}&#10;- cantidad: int&#10;- precio_unitario: double&#10;- total: double&#10;- tipo_venta: varchar(50) [0..1]&#10;- metodo_pago: varchar(50) [0..1]&#10;- observaciones: text [0..1]&#10;- fecha: timestamp" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#52749a;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="780" y="514" width="530" height="224" as="geometry" />
+        </mxCell>
+        <mxCell id="cartera" value="Cartera&#10;«entidad» cartera" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#52749a;fontStyle=1;fontSize=15;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1500" y="90" width="530" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="cartera_attrs" value="- id: int {PK}&#10;- id_usuario: int {FK} [0..1]&#10;- cliente: varchar(150)&#10;- monto: double&#10;- fecha_vencimiento: date [0..1]&#10;- estado: varchar(50) [0..1]&#10;- tipo_deuda: varchar(50) [0..1]&#10;- telefono: varchar(30) [0..1]&#10;- descripcion: text [0..1]&#10;- observaciones: text [0..1]&#10;- fecha_registro: timestamp" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#52749a;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="1500" y="144" width="530" height="224" as="geometry" />
+        </mxCell>
+        <mxCell id="configuracion_sitio" value="ConfiguracionSitio&#10;«entidad» configuracion_sitio" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#52749a;fontStyle=1;fontSize=15;align=center;" vertex="1" parent="1">
+          <mxGeometry x="60" y="1350" width="530" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="configuracion_sitio_attrs" value="- clave: varchar(100) {PK}&#10;- valor: text [0..1]&#10;- updated_at: timestamp" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#52749a;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="60" y="1404" width="530" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="archivos_subidos" value="ArchivoSubido&#10;«entidad» archivos_subidos" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#52749a;fontStyle=1;fontSize=15;align=center;" vertex="1" parent="1">
+          <mxGeometry x="780" y="1350" width="530" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="archivos_subidos_attrs" value="- ruta: varchar(255) {PK}&#10;- mime: varchar(50)&#10;- datos: mediumblob&#10;- creado: timestamp" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#52749a;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="780" y="1404" width="530" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="proveedores_deudas" value="ProveedorDeuda&#10;«entidad» proveedores_deudas" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#52749a;fontStyle=1;fontSize=15;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1500" y="450" width="530" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="proveedores_deudas_attrs" value="- id: int {PK}&#10;- proveedor: varchar(150)&#10;- concepto: varchar(255)&#10;- monto: double&#10;- fecha_vencimiento: date [0..1]&#10;- estado: varchar(50) [0..1]&#10;- categoria: varchar(50) [0..1]&#10;- telefono: varchar(30) [0..1]&#10;- observaciones: text [0..1]&#10;- fecha_registro: timestamp" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#52749a;fontSize=12;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="1500" y="504" width="530" height="204" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" value="0..* — 1 | nombre_producto" edge="1" parent="1" source="recetas" target="productos_info" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=none;startArrow=none;html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;strokeColor=#52749a;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="0..* — 1 | ingrediente_id" edge="1" parent="1" source="recetas" target="inventario" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=none;startArrow=none;html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;strokeColor=#52749a;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="0..* — 0..1 | id_usuario" edge="1" parent="1" source="pedidos_domicilio" target="usuarios" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=none;startArrow=none;html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;strokeColor=#52749a;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="0..* — 1 | id_pedido" edge="1" parent="1" source="detalle_pedido_domicilio" target="pedidos_domicilio" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=none;startArrow=none;html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;strokeColor=#52749a;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="0..* — 1 | producto" edge="1" parent="1" source="detalle_pedido_domicilio" target="productos_info" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=none;startArrow=none;html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;strokeColor=#52749a;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="0..* — 0..1 | id_usuario" edge="1" parent="1" source="ventas" target="usuarios" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=none;startArrow=none;html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;strokeColor=#52749a;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="0..* — 1 | producto" edge="1" parent="1" source="ventas" target="productos_info" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=none;startArrow=none;html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;strokeColor=#52749a;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="0..* — 0..1 | id_usuario" edge="1" parent="1" source="cartera" target="usuarios" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=none;startArrow=none;html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;strokeColor=#52749a;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e99" value="0..* — 0..1 | inventario_id (lógica)" edge="1" parent="1" source="productos_info" target="inventario" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=none;startArrow=none;html=1;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;dashed=1;strokeColor=#888888;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note" value="Fuente: SQL/ordersync_cloud.sql. Modelo conceptual de entidades persistentes; no son clases Python implementadas. PK: clave primaria; FK: clave foránea; [0..1]: atributo nullable. En asociaciones, la primera multiplicidad corresponde a la entidad que contiene la FK. Línea discontinua: vínculo lógico sin restricción FK. No se inventan métodos." style="shape=note;whiteSpace=wrap;html=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=14;align=left;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="1500" y="1350" width="530" height="220" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
