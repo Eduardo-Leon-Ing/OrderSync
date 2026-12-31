@@ -275,13 +275,13 @@ async function guardarEdicion(e) {
   try {
     // 1. Actualizar datos del perfil
     const r1 = await fetch(`${API}?action=editar_usuario`, {
-      method:  "PUT",
+      method:  "POST",
       headers: { "Content-Type": "application/json" },
       body:    JSON.stringify(datos),
     });
     const res1 = await r1.json();
-    if (!res1.success) {
-      mostrarMsgModal("editMsg", "error", "❌ " + res1.error);
+    if (!r1.ok || !res1.success) {
+      mostrarMsgModal("editMsg", "error", "❌ " + escHtml(mensajeErrorRespuesta(res1, r1.status)));
       return;
     }
 
@@ -289,13 +289,13 @@ async function guardarEdicion(e) {
     const sel = document.getElementById("editTipo");
     if (!sel.disabled && usuarioEditando && nuevoTipo !== usuarioEditando.tipo) {
       const r2 = await fetch(`${API}?action=cambiar_tipo`, {
-        method:  "PUT",
+        method:  "POST",
         headers: { "Content-Type": "application/json" },
         body:    JSON.stringify({ solicitante, id, tipo: nuevoTipo }),
       });
       const res2 = await r2.json();
-      if (!res2.success) {
-        mostrarMsgModal("editMsg", "error", "❌ " + res2.error);
+      if (!r2.ok || !res2.success) {
+        mostrarMsgModal("editMsg", "error", "❌ Los datos se guardaron, pero no se pudo cambiar el tipo de cuenta: " + escHtml(mensajeErrorRespuesta(res2, r2.status)));
         return;
       }
     }
@@ -344,17 +344,17 @@ async function ejecutarReset(e) {
 
   try {
     const res    = await fetch(`${API}?action=resetear_password`, {
-      method:  "PUT",
+      method:  "POST",
       headers: { "Content-Type": "application/json" },
       body:    JSON.stringify({ solicitante, id, nueva_password: nueva }),
     });
     const result = await res.json();
 
-    if (result.success) {
+    if (res.ok && result.success) {
       mostrarToast("success", "✅ Contraseña reseteada correctamente");
       cerrarModal("modalReset");
     } else {
-      mostrarMsgModal("resetMsg", "error", "❌ " + result.error);
+      mostrarMsgModal("resetMsg", "error", "❌ " + escHtml(mensajeErrorRespuesta(result, res.status)));
     }
   } catch (err) {
     mostrarMsgModal("resetMsg", "error", "❌ Error de conexión");
@@ -512,6 +512,13 @@ function mostrarToast(tipo, texto) {
 function mostrarMsgModal(id, tipo, texto) {
   document.getElementById(id).innerHTML =
     `<div class="msg ${tipo}">${texto}</div>`;
+}
+
+function mensajeErrorRespuesta(resultado, estado) {
+  if (typeof resultado?.error === "string" && resultado.error) return resultado.error;
+  if (typeof resultado?.detail === "string" && resultado.detail) return resultado.detail;
+  if (typeof resultado?.detail?.error === "string" && resultado.detail.error) return resultado.detail.error;
+  return estado ? `No se pudo completar la operación (HTTP ${estado}).` : "No se pudo completar la operación.";
 }
 
 function escHtml(str) {
