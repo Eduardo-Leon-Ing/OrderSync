@@ -81,6 +81,8 @@ El script no crea ningún usuario: el primer administrador se registra desde la 
 
 ## Paso 3 — Compilar el APK con GitHub Actions (sin instalar nada)
 
+> **Versión para entregar:** los archivos publicados están en [Releases](https://github.com/Eduardo-Leon-Ing/OrderSync/releases/latest). Los *Artifacts* de esta sección caducan y piden iniciar sesión en GitHub.
+
 1. En GitHub abre **Actions → Build Android APK → Run workflow**.
 2. Elige la rama y completa:
    - **api_url:** la URL de Render, ej. `https://ordersync.onrender.com` (sin `/` al final). Si la dejas vacía, la app pedirá la dirección del servidor al abrirse.

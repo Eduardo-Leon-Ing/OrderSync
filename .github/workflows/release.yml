@@ -1,0 +1,86 @@
+name: Publicar Release
+
+# Compila el APK y el .exe y los publica en la página "Releases" del repositorio.
+# Se lanza al subir una rama release/X.Y.Z (ej. release/2.2.0): crea el Release y la etiqueta vX.Y.Z.
+on:
+  push:
+    branches:
+      - "release/*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.ref }}
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      numero: ${{ steps.leer.outputs.numero }}
+      api_url: ${{ steps.leer.outputs.api_url }}
+    steps:
+      - name: Leer la versión del nombre de la rama
+        id: leer
+        env:
+          RAMA: ${{ github.ref_name }}
+          API_URL: ${{ vars.ORDERSYNC_API_URL || 'https://ordersync-obc5.onrender.com' }}
+        run: |
+          NUMERO="${RAMA#release/}"
+          if ! [[ "$NUMERO" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::La rama debe llamarse release/X.Y.Z (ej. release/2.2.0)."
+            exit 1
+          fi
+          echo "numero=$NUMERO" >> "$GITHUB_OUTPUT"
+          echo "api_url=$API_URL" >> "$GITHUB_OUTPUT"
+
+  apk:
+    needs: version
+    uses: ./.github/workflows/android-apk.yml
+    with:
+      api_url: ${{ needs.version.outputs.api_url }}
+      version: ${{ needs.version.outputs.numero }}
+    secrets: inherit
+
+  exe:
+    needs: version
+    uses: ./.github/workflows/desktop-exe.yml
+    with:
+      api_url: ${{ needs.version.outputs.api_url }}
+      version: ${{ needs.version.outputs.numero }}
+
+  publicar:
+    needs: [version, apk, exe]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Descargar el APK y los .exe compilados
+        uses: actions/download-artifact@v8
+        with:
+          path: archivos
+          merge-multiple: true
+
+      - name: Crear el Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMERO: ${{ needs.version.outputs.numero }}
+          API_URL: ${{ needs.version.outputs.api_url }}
+        run: |
+          ls -l archivos
+          cat > notas.md <<NOTAS
+          Las tres versiones usan el mismo servidor y la misma base de datos.
+
+          | Entorno | Archivo |
+          | --- | --- |
+          | Web | $API_URL |
+          | Windows, instalador | OrderSync-Setup-$NUMERO.exe |
+          | Windows, portable (no se instala) | OrderSync-Portable-$NUMERO.exe |
+          | Android | OrderSync-$NUMERO.apk |
+
+          El servidor gratuito se apaga cuando nadie lo usa: la primera carga puede tardar cerca de un minuto.
+          Windows y Android pueden mostrar un aviso de editor desconocido, porque los archivos no tienen firma comercial.
+          NOTAS
+          gh release create "v$NUMERO" archivos/*.apk archivos/*.exe \
+            --target "$GITHUB_SHA" --title "OrderSync $NUMERO" --notes-file notas.md

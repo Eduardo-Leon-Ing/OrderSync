@@ -14,6 +14,14 @@ OrderSync centraliza en un solo sistema la operación comercial y administrativa
 
 ---
 
+## Descargas
+
+El instalador de Windows, la versión portable y el APK de Android están en [Releases](https://github.com/Eduardo-Leon-Ing/OrderSync/releases/latest). La versión web se abre en <https://ordersync-obc5.onrender.com>.
+
+Para publicar una versión nueva, sube una rama llamada `release/X.Y.Z` (por ejemplo `release/2.3.0`): el workflow [`release.yml`](.github/workflows/release.yml) compila los archivos y crea el Release `vX.Y.Z`.
+
+---
+
 ## Stack tecnológico
 
 - **Backend:** Python 3.10+, FastAPI, Uvicorn, PyMySQL, Bcrypt (`backend/`).

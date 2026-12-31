@@ -13,6 +13,15 @@ on:
         description: "APK de PRUEBAS: permitir un servidor http:// de la red local"
         type: boolean
         default: false
+  # Lo reutiliza release.yml para publicar el APK en un Release
+  workflow_call:
+    inputs:
+      api_url:
+        type: string
+        required: true
+      version:
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -24,6 +33,7 @@ jobs:
       # La URL también puede guardarse como variable del repositorio (Settings → Variables → ORDERSYNC_API_URL)
       ORDERSYNC_API_URL: ${{ inputs.api_url || vars.ORDERSYNC_API_URL || '' }}
       ORDERSYNC_ALLOW_HTTP: ${{ inputs.permitir_http && 'true' || 'false' }}
+      APP_VERSION: ${{ inputs.version || format('2.1.{0}', github.run_number) }}
 
     steps:
       - name: Checkout repository
@@ -61,7 +71,9 @@ jobs:
 
       - name: Set app version
         run: |
-          sed -i -E "s/versionCode [0-9]+/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"2.1.${{ github.run_number }}\"/" android/app/build.gradle
+          # versionCode = horas desde 1970: siempre crece, tanto en compilaciones manuales como en Releases
+          CODIGO=$(( $(date +%s) / 3600 ))
+          sed -i -E "s/versionCode [0-9]+/versionCode $CODIGO/; s/versionName \"[^\"]*\"/versionName \"$APP_VERSION\"/" android/app/build.gradle
           grep -E "versionCode|versionName" android/app/build.gradle
 
       - name: Restore signing key (optional)
@@ -83,11 +95,11 @@ jobs:
           export ANDROID_USER_HOME="$HOME/.android"
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/OrderSync-${{ github.run_number }}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/OrderSync-$APP_VERSION.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
           name: OrderSync-apk-${{ github.run_number }}
-          path: OrderSync-${{ github.run_number }}.apk
+          path: OrderSync-*.apk
           if-no-files-found: error

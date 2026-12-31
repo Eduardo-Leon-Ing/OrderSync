@@ -28,6 +28,8 @@ Lo que añade frente a abrir la web en el navegador:
 
 ## Compilar el .exe con GitHub Actions (sin instalar nada)
 
+> **Versión para entregar:** los archivos publicados están en [Releases](https://github.com/Eduardo-Leon-Ing/OrderSync/releases/latest). Los *Artifacts* de esta sección caducan y piden iniciar sesión en GitHub.
+
 1. En GitHub abre **Actions → Build Windows EXE → Run workflow**.
 2. Elige la rama (`main`) y escribe en **api_url** la URL de Render, sin `/` al final (ej. `https://ordersync-obc5.onrender.com`).
    Si la dejas vacía, la app pedirá la dirección del servidor la primera vez que se abra.

@@ -9,6 +9,15 @@ on:
         description: "URL HTTPS del backend, la misma de la versión web (ej. https://ordersync.onrender.com). Vacía = la app la pide al abrirse"
         required: false
         default: ""
+  # Lo reutiliza release.yml para publicar el .exe en un Release
+  workflow_call:
+    inputs:
+      api_url:
+        type: string
+        required: true
+      version:
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -23,6 +32,7 @@ jobs:
     env:
       # La URL también puede guardarse como variable del repositorio (Settings → Variables → ORDERSYNC_API_URL)
       ORDERSYNC_API_URL: ${{ inputs.api_url || vars.ORDERSYNC_API_URL || '' }}
+      APP_VERSION: ${{ inputs.version || format('2.1.{0}', github.run_number) }}
       # Sin certificado de firma de código: no buscar uno
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
 
@@ -48,7 +58,7 @@ jobs:
           fi
           npx electron-builder --win --x64 --publish never \
             "-c.extraMetadata.ordersyncApiUrl=$URL" \
-            "-c.extraMetadata.version=2.1.${{ github.run_number }}"
+            "-c.extraMetadata.version=$APP_VERSION"
 
       - name: Upload EXE
         uses: actions/upload-artifact@v7
